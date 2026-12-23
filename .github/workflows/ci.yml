@@ -1,0 +1,62 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install MoonBit (Linux, macOS)
+        if: runner.os != 'Windows'
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+
+      - name: Install MoonBit (Windows)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
+          irm https://cli.moonbitlang.com/install/powershell.ps1 | iex
+          "$HOME\.moon\bin" | Out-File -FilePath $env:GITHUB_PATH -Append
+
+      - run: moon version --all
+      - run: moon update
+      - run: moon check --target all
+      - run: moon test --target js
+      - run: moon test --target wasm-gc
+      - run: moon test --target wasm
+
+      - name: Native tests
+        if: runner.os == 'Linux'
+        run: moon test --target native
+
+      - name: Try the program
+        run: |
+          moon run --target js cmd/mooncube -- solve "R U2 F' L D B2"
+          moon run --target js cmd/mooncube -- teach --zh "R U2 F' L D B2"
+
+  style:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+      - run: moon update
+      - name: Formatting and interface files are up to date
+        run: |
+          moon fmt
+          moon info
+          git add -A
+          git diff --cached --exit-code

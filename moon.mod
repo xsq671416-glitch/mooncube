@@ -2,7 +2,7 @@ name = "xsq671416-glitch/mooncube"
 
 version = "0.1.0"
 
-readme = "README.md"
+readme = "README.mbt.md"
 
 repository = "https://github.com/xsq671416-glitch/mooncube"
 
