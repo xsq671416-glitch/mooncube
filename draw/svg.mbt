@@ -30,7 +30,12 @@ fn escape(text : String) -> String {
 }
 
 ///|
-fn svg(width : Double, height : Double, title : String, body : String) -> String {
+fn svg(
+  width : Double,
+  height : Double,
+  title : String,
+  body : String,
+) -> String {
   let w = fmt(width)
   let h = fmt(height)
   "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"\{w}\" height=\"\{h}\" viewBox=\"0 0 \{w} \{h}\" role=\"img\"><title>\{escape(title)}</title>\{body}</svg>"
@@ -41,11 +46,11 @@ fn svg(width : Double, height : Double, title : String, body : String) -> String
 /// R and B to the right. `size` is the width of one sticker.
 pub fn net(
   cube : @mooncube.Cube,
-  size? : Double = 24,
-  palette? : Palette = Palette::new(),
+  size~ : Double = 24,
+  palette~ : Palette = Palette::new(),
 ) -> String {
   // column and row of each face, in the order U R F D L B
-  let place : FixedArray[(Int, Int)] = [
+  let place : FixedArray[(Int32, Int32)] = [
     (1, 0),
     (2, 1),
     (1, 1),

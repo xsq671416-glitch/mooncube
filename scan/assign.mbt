@@ -2,7 +2,7 @@
 /// Gives every row its own column so that the sum of the costs is as small as
 /// possible (Hungarian method with potentials, n^3 steps). The answer lists
 /// the column of each row.
-fn assign(cost : Array[Array[Double]]) -> Array[Int] {
+fn assign(cost : Array[Array[Double]]) -> Array[Int32] {
   let n = cost.length()
   let huge = 1.0e18
   // row 0 and column 0 are helpers, the real ones start at 1

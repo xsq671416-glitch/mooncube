@@ -4,7 +4,7 @@ fn cube(text : String) -> @mooncube.Cube raise {
 }
 
 ///|
-fn count(text : String, part : String) -> Int {
+fn count(text : String, part : String) -> Int32 {
   text.split(part).count() - 1
 }
 

@@ -2,11 +2,11 @@
 /// Why a text is not an algorithm. The number is the position of the
 /// character, counted from 0.
 pub(all) suberror ParseError {
-  Unexpected(Int, Char)
+  Unexpected(Int32, Char)
   /// A bracket was opened here and never closed.
-  Unclosed(Int)
+  Unclosed(Int32)
   /// `[A]`: a comma or a colon is needed.
-  NeedsTwoParts(Int)
+  NeedsTwoParts(Int32)
 }
 
 ///|
@@ -23,7 +23,7 @@ pub impl Show for ParseError with fn output(self, logger) {
 ///|
 priv struct Reader {
   text : Array[Char]
-  mut pos : Int
+  mut pos : Int32
 }
 
 ///|
@@ -48,10 +48,10 @@ fn Reader::skip(self : Reader) -> Unit {
 
 ///|
 /// The part behind a letter or a bracket: `2`, `'`, `2'` or nothing.
-fn Reader::amount(self : Reader) -> Int {
+fn Reader::amount(self : Reader) -> Int32 {
   let mut n = 0
   let mut any = false
-  while self.peek() is Some('0'..='9' as c) && n < 1000 {
+  while self.peek() is Some('0'..<='9' as c) && n < 1000 {
     n = n * 10 + (c.to_int() - '0'.to_int())
     any = true
     self.pos += 1
@@ -139,7 +139,11 @@ fn Reader::nodes(self : Reader) -> Array[Node] raise ParseError {
 }
 
 ///|
-fn Reader::close(self : Reader, c : Char, start : Int) -> Unit raise ParseError {
+fn Reader::close(
+  self : Reader,
+  c : Char,
+  start : Int32,
+) -> Unit raise ParseError {
   match self.peek() {
     Some(d) if d == c => self.pos += 1
     Some(d) => raise Unexpected(self.pos, d)
@@ -152,7 +156,7 @@ fn Reader::close(self : Reader, c : Char, start : Int) -> Unit raise ParseError 
 /// `M E S`, rotations `x y z`, repeats `(R U R' U')3`, commutators `[A, B]`,
 /// conjugates `[A: B]` and `// comments`.
 pub fn parse(text : StringView) -> Alg raise ParseError {
-  let r : Reader = { text: text.iter().collect(), pos: 0 }
+  let r : Reader = { text: text.iter().collect(), pos: 0, }
   let nodes = r.nodes()
   if r.peek() is Some(c) {
     raise Unexpected(r.pos, c)

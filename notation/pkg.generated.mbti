@@ -1,0 +1,93 @@
+// Generated file, DON'T EDIT IT
+package "xsq671416-glitch/mooncube/notation"
+
+import {
+  "xsq671416-glitch/mooncube",
+}
+
+// Values
+pub fn parse(StringView) -> Alg raise ParseError
+
+pub fn to_moves(ArrayView[Turn]) -> (Array[@mooncube.Move], Hold)
+
+// Errors
+pub(all) suberror ParseError {
+  Unexpected(Int32, Char)
+  Unclosed(Int32)
+  NeedsTwoParts(Int32)
+}
+pub fn ParseError::to_string(Self) -> String
+pub impl Show for ParseError
+
+// Types and methods
+#derive(Eq)
+type Alg
+pub fn Alg::add(Self, Self) -> Self
+pub fn Alg::apply(Self, @mooncube.Cube) -> @mooncube.Cube
+pub fn Alg::equal(Self, Self) -> Bool
+pub fn Alg::expand(Self) -> Array[Turn]
+pub fn Alg::from_moves(ArrayView[@mooncube.Move]) -> Self
+pub fn Alg::inverse(Self) -> Self
+pub fn Alg::length(Self, metric? : Metric) -> Int32
+pub fn Alg::mirror(Self) -> Self
+pub fn Alg::moves(Self) -> Array[@mooncube.Move]
+pub fn Alg::new(Array[Node]) -> Self
+pub fn Alg::nodes(Self) -> ArrayView[Node]
+pub fn Alg::simplify(Self) -> Self
+pub fn Alg::to_string(Self) -> String
+pub impl Add for Alg
+pub impl Show for Alg
+
+#derive(Eq)
+pub(all) enum Grip {
+  Outer(@mooncube.Face)
+  Wide(@mooncube.Face)
+  M
+  E
+  S
+  X
+  Y
+  Z
+}
+pub fn Grip::equal(Self, Self) -> Bool
+pub fn Grip::to_string(Self) -> String
+pub impl Show for Grip
+
+#derive(Eq)
+type Hold
+pub fn Hold::centre(Self, @mooncube.Face) -> @mooncube.Face
+pub fn Hold::equal(Self, Self) -> Bool
+pub fn Hold::follow(Self, Turn) -> (Array[@mooncube.Move], Self)
+pub fn Hold::is_home(Self) -> Bool
+pub fn Hold::new() -> Self
+pub fn Hold::symmetry(Self) -> @mooncube.Symmetry
+
+pub(all) enum Metric {
+  Half
+  Quarter
+  Slice
+  Execution
+}
+
+#derive(Eq)
+pub(all) enum Node {
+  Turn(Grip, Int32)
+  Group(Array[Node], Int32)
+  Commutator(Array[Node], Array[Node], Int32)
+  Conjugate(Array[Node], Array[Node], Int32)
+}
+pub fn Node::equal(Self, Self) -> Bool
+
+#derive(Eq)
+pub struct Turn {
+  grip : Grip
+  turns : Int32
+}
+pub fn Turn::cost(Self, metric? : Metric) -> Int32
+pub fn Turn::equal(Self, Self) -> Bool
+pub fn Turn::to_string(Self) -> String
+pub impl Show for Turn
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,26 @@
+// Generated file, DON'T EDIT IT
+package "xsq671416-glitch/mooncube/scan"
+
+import {
+  "xsq671416-glitch/mooncube",
+}
+
+// Values
+pub fn read(ArrayView[(Int32, Int32, Int32)]) -> Scan raise ScanError
+
+// Errors
+pub(all) suberror ScanError {
+  WrongNumber(Int32)
+}
+pub fn ScanError::to_string(Self) -> String
+pub impl Show for ScanError
+
+// Types and methods
+pub(all) struct Scan {
+  cube : @mooncube.Cube
+  confidence : Double
+}
+
+// Type aliases
+
+// Traits

@@ -19,7 +19,7 @@ pub fn random_cube(rand : @random.Rand) -> @mooncube.Cube {
 }
 
 ///|
-fn shuffled(rand : @random.Rand, n : Int) -> Array[Int] {
+fn shuffled(rand : @random.Rand, n : Int32) -> Array[Int32] {
   let a = Array::makei(n, i => i)
   for i = n - 1; i > 0; i = i - 1 {
     let j = rand.int(limit=i + 1)
@@ -31,7 +31,7 @@ fn shuffled(rand : @random.Rand, n : Int) -> Array[Int] {
 }
 
 ///|
-fn odd(p : Array[Int]) -> Bool {
+fn odd(p : Array[Int32]) -> Bool {
   let mut n = 0
   for i in 0..<p.length() {
     for j in 0..<i {

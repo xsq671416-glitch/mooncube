@@ -2,7 +2,7 @@
 /// Colours could not be read.
 pub(all) suberror ScanError {
   /// 54 colours are needed; this is how many there were.
-  WrongNumber(Int)
+  WrongNumber(Int32)
 }
 
 ///|
@@ -25,7 +25,7 @@ pub(all) struct Scan {
 /// One place for a corner or an edge, with the numbers of its stickers and the
 /// price of every piece in it.
 priv struct Place {
-  stickers : Array[Int]
+  stickers : Array[Int32]
   /// price[piece][turned]
   price : Array[Array[Double]]
 }
@@ -34,10 +34,10 @@ priv struct Place {
 /// Stickers of each corner and edge place in the usual order (URF UFL ULB UBR
 /// DFR DLF DBL DRB, then UR UF UL UB DR DF DL DB FR FL BL BR), found from the
 /// geometry of the cube: stickers of one piece touch the same cubie.
-let places : (Array[Array[Int]], Array[Array[Int]]) = {
-  fn cubie(i : Int) -> (Int, Int, Int) {
+let places : (Array[Array[Int32]], Array[Array[Int32]]) = {
+  fn cubie(i : Int32) -> (Int32, Int32, Int32) {
     let (x, y, z) = @mooncube.sticker_position(i)
-    fn inside(v : Int) -> Int {
+    fn inside(v : Int32) -> Int32 {
       if v > 1 {
         1
       } else if v < -1 {
@@ -52,29 +52,29 @@ let places : (Array[Array[Int]], Array[Array[Int]]) = {
 
   // the first sticker of each piece, then the others clockwise
   let corners = [
-      [8, 9, 20],
-      [6, 18, 38],
-      [0, 36, 47],
-      [2, 45, 11],
-      [29, 26, 15],
-      [27, 44, 24],
-      [33, 53, 42],
-      [35, 17, 51],
-    ]
+    [8, 9, 20],
+    [6, 18, 38],
+    [0, 36, 47],
+    [2, 45, 11],
+    [29, 26, 15],
+    [27, 44, 24],
+    [33, 53, 42],
+    [35, 17, 51],
+  ]
   let edges = [
-      [5, 10],
-      [7, 19],
-      [3, 37],
-      [1, 46],
-      [32, 16],
-      [28, 25],
-      [30, 43],
-      [34, 52],
-      [23, 12],
-      [21, 41],
-      [50, 39],
-      [48, 14],
-    ]
+    [5, 10],
+    [7, 19],
+    [3, 37],
+    [1, 46],
+    [32, 16],
+    [28, 25],
+    [30, 43],
+    [34, 52],
+    [23, 12],
+    [21, 41],
+    [50, 39],
+    [48, 14],
+  ]
   for group in [corners, edges] {
     for piece in group {
       for s in piece {
@@ -87,8 +87,8 @@ let places : (Array[Array[Int]], Array[Array[Int]]) = {
 
 ///|
 fn Place::new(
-  stickers : Array[Int],
-  homes : Array[Array[Int]],
+  stickers : Array[Int32],
+  homes : Array[Array[Int32]],
   tones : Array[Tone],
   centres : Array[Tone],
 ) -> Place {
@@ -103,11 +103,11 @@ fn Place::new(
       sum
     })
   })
-  { stickers, price }
+  { stickers, price, }
 }
 
 ///|
-fn smallest(values : Array[Double]) -> Int {
+fn smallest(values : Array[Double]) -> Int32 {
   let mut best = 0
   for i, x in values {
     if x < values[best] {
@@ -121,8 +121,8 @@ fn smallest(values : Array[Double]) -> Int {
 /// Which piece is where and how it is turned, for all corners or all edges.
 priv struct Layout {
   places : Array[Place]
-  pieces : Array[Int]
-  turned : Array[Int]
+  pieces : Array[Int32]
+  turned : Array[Int32]
 }
 
 ///|
@@ -130,7 +130,7 @@ fn Layout::new(places : Array[Place]) -> Layout {
   let cost = places.map(p => p.price.map(row => row[smallest(row)]))
   let pieces = assign(cost)
   let turned = [ for i, p in places => smallest(p.price[pieces[i]]) ]
-  { places, pieces, turned }
+  { places, pieces, turned, }
 }
 
 ///|
@@ -143,7 +143,7 @@ fn Layout::settle_turns(self : Layout) -> Unit {
     return
   }
   // turning one piece by n - off, or two pieces by off (for corners)
-  fn extra(i : Int, by : Int) -> Double {
+  fn extra(i : Int32, by : Int32) -> Double {
     let row = self.places[i].price[self.pieces[i]]
     row[(self.turned[i] + by) % n] - row[self.turned[i]]
   }
@@ -174,7 +174,7 @@ fn Layout::settle_turns(self : Layout) -> Unit {
 /// The cheapest way to exchange two pieces: the extra price, the two places
 /// and how the pieces are turned after it. Together the two pieces stay turned
 /// by as much as before, so that the rule of `settle_turns` still holds.
-fn Layout::cheapest_swap(self : Layout) -> (Double, Int, Int, Int, Int) {
+fn Layout::cheapest_swap(self : Layout) -> (Double, Int32, Int32, Int32, Int32) {
   let n = self.places[0].stickers.length()
   let mut best = (1.0e18, 0, 0, 0, 0)
   for i in 0..<self.places.length() {
@@ -196,7 +196,10 @@ fn Layout::cheapest_swap(self : Layout) -> (Double, Int, Int, Int, Int) {
 }
 
 ///|
-fn Layout::swap(self : Layout, change : (Double, Int, Int, Int, Int)) -> Unit {
+fn Layout::swap(
+  self : Layout,
+  change : (Double, Int32, Int32, Int32, Int32),
+) -> Unit {
   let (_, i, j, a, b) = change
   let p = self.pieces[i]
   self.pieces[i] = self.pieces[j]
@@ -206,7 +209,7 @@ fn Layout::swap(self : Layout, change : (Double, Int, Int, Int, Int)) -> Unit {
 }
 
 ///|
-fn odd(p : Array[Int]) -> Bool {
+fn odd(p : Array[Int32]) -> Bool {
   let mut n = 0
   for i in 0..<p.length() {
     for j in 0..<i {
@@ -265,9 +268,7 @@ fn best_cube(tones : Array[Tone], centres : Array[Tone]) -> @mooncube.Cube {
 ///
 /// This is done several times. Each round uses the result of the last one to
 /// find out how bright each side was and what each colour really looks like.
-pub fn read(
-  colors : ArrayView[(Int, Int, Int)],
-) -> Scan raise ScanError {
+pub fn read(colors : ArrayView[(Int32, Int32, Int32)]) -> Scan raise ScanError {
   if colors.length() != 54 {
     raise WrongNumber(colors.length())
   }
@@ -278,10 +279,7 @@ pub fn read(
   let mut centres = [ for f in 0..<6 => seen[f * 9 + 4] ]
   let mut cube = @mooncube.Cube::solved()
   for round in 0..<8 {
-    let found = best_cube(
-      lights.map(x => x.tone()),
-      centres.map(x => x.tone()),
-    )
+    let found = best_cube(lights.map(x => x.tone()), centres.map(x => x.tone()))
     if round > 0 && found == cube {
       break
     }
@@ -325,14 +323,14 @@ pub fn read(
 fn average(
   lights : Array[Light],
   trust : Array[Double],
-  chosen : (Int) -> Bool,
+  chosen : (Int32) -> Bool,
 ) -> Light {
-  let mut sum : Light = { r: 0, g: 0, b: 0 }
+  let mut sum : Light = { r: 0, g: 0, b: 0, }
   let mut weight = 0.0
   for i, x in lights {
     if chosen(i) {
       let t = trust[i]
-      sum = { r: sum.r + x.r * t, g: sum.g + x.g * t, b: sum.b + x.b * t }
+      sum = { r: sum.r + x.r * t, g: sum.g + x.g * t, b: sum.b + x.b * t, }
       weight += t
     }
   }
@@ -344,7 +342,7 @@ fn average(
 /// best one; the most doubtful sticker counts.
 fn confidence(
   tones : Array[Tone],
-  shown : Array[Int],
+  shown : Array[Int32],
   centres : Array[Tone],
 ) -> Double {
   let mut worst = 1.0
@@ -356,7 +354,11 @@ fn confidence(
         other = @cmp.minimum(other, t.away(centres[f]).sqrt())
       }
     }
-    let clear = if own + other == 0 { 0.0 } else { (other - own) / (other + own) }
+    let clear = if own + other == 0 {
+      0.0
+    } else {
+      (other - own) / (other + own)
+    }
     worst = @cmp.minimum(worst, clear)
   }
   @cmp.maximum(worst, 0)

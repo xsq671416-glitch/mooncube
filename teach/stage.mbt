@@ -41,17 +41,17 @@ pub fn Stage::all() -> Array[Stage] {
 }
 
 ///|
-fn edge_home(c : @mooncube.Cube, i : Int) -> Bool {
+fn edge_home(c : @mooncube.Cube, i : Int32) -> Bool {
   c.edge_at(i) == i && c.edge_flip(i) == 0
 }
 
 ///|
-fn corner_home(c : @mooncube.Cube, i : Int) -> Bool {
+fn corner_home(c : @mooncube.Cube, i : Int32) -> Bool {
   c.corner_at(i) == i && c.corner_twist(i) == 0
 }
 
 ///|
-fn all_of(from : Int, to : Int, f : (Int) -> Bool) -> Bool {
+fn all_of(from : Int32, to : Int32, f : (Int32) -> Bool) -> Bool {
   for i in from..<to {
     if !f(i) {
       break false
@@ -64,7 +64,7 @@ fn all_of(from : Int, to : Int, f : (Int) -> Bool) -> Bool {
 ///|
 /// How far the top layer still has to be turned to put its corners in place,
 /// or `None` if they are in the wrong order.
-fn top_offset(c : @mooncube.Cube) -> Int? {
+fn top_offset(c : @mooncube.Cube) -> Int32? {
   let d = c.corner_at(0)
   if all_of(0, 4, i => c.corner_at(i) == (i + d) % 4) {
     Some(d)

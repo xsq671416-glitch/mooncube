@@ -1,0 +1,22 @@
+// Generated file, DON'T EDIT IT
+package "xsq671416-glitch/mooncube/solver"
+
+import {
+  "moonbitlang/core/random",
+  "xsq671416-glitch/mooncube",
+}
+
+// Values
+pub fn random_cube(@random.Rand) -> @mooncube.Cube
+
+// Errors
+
+// Types and methods
+type Solver
+pub fn Solver::new() -> Self
+pub fn Solver::scramble(Self, @random.Rand) -> Array[@mooncube.Move]
+pub fn Solver::solve(Self, @mooncube.Cube, goal? : Int32, effort? : Int32) -> Array[@mooncube.Move]
+
+// Type aliases
+
+// Traits

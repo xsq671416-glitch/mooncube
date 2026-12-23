@@ -1,0 +1,92 @@
+// Generated file, DON'T EDIT IT
+package "xsq671416-glitch/mooncube"
+
+// Values
+pub fn sticker_position(Int32) -> (Int32, Int32, Int32)
+
+// Errors
+pub(all) suberror CubeError {
+  BadLength(Int32)
+  BadLetter(Int32, Char)
+  BadCount(Face, Int32)
+  SameCentre(Int32)
+  NoSuchCorner(String)
+  DuplicateCorner(String)
+  NoSuchEdge(String)
+  DuplicateEdge(String)
+  TwistedCorner
+  FlippedEdge
+  SwappedPieces
+}
+pub fn CubeError::to_string(Self) -> String
+pub impl Show for CubeError
+
+// Types and methods
+type Cube
+pub fn Cube::apply(Self, ArrayView[Move]) -> Self
+pub fn Cube::canonical(Self) -> Self
+pub fn Cube::corner_at(Self, Int32) -> Int32
+pub fn Cube::corner_twist(Self, Int32) -> Int32
+pub fn Cube::edge_at(Self, Int32) -> Int32
+pub fn Cube::edge_flip(Self, Int32) -> Int32
+pub fn Cube::equal(Self, Self) -> Bool
+pub fn Cube::from_facelets(StringView) -> Self raise CubeError
+pub fn Cube::from_pieces(corners~ : ArrayView[Int32], twists~ : ArrayView[Int32], edges~ : ArrayView[Int32], flips~ : ArrayView[Int32]) -> Self raise CubeError
+pub fn Cube::inverse(Self) -> Self
+pub fn Cube::is_solved(Self) -> Bool
+pub fn Cube::solved() -> Self
+pub fn Cube::stickers(Self) -> FixedArray[Face]
+pub fn Cube::then(Self, Self) -> Self
+pub fn Cube::to_facelets(Self) -> String
+pub fn Cube::to_string(Self) -> String
+pub fn Cube::turn(Self, Move) -> Self
+pub fn Cube::under(Self, Symmetry) -> Self
+pub impl Eq for Cube
+pub impl Show for Cube
+
+#derive(Compare, Eq, Hash)
+pub(all) enum Face {
+  U
+  R
+  F
+  D
+  L
+  B
+}
+pub fn Face::compare(Self, Self) -> Int32
+pub fn Face::equal(Self, Self) -> Bool
+pub fn Face::from_index(Int32) -> Self
+pub fn Face::hash(Self) -> Int32
+pub fn Face::index(Self) -> Int32
+pub fn Face::letter(Self) -> Char
+pub fn Face::opposite(Self) -> Self
+pub fn Face::to_string(Self) -> String
+pub impl Show for Face
+
+#derive(Compare, Eq, Hash)
+pub struct Move {
+  face : Face
+  turns : Int32
+}
+pub fn Move::compare(Self, Self) -> Int32
+pub fn Move::equal(Self, Self) -> Bool
+pub fn Move::from_index(Int32) -> Self
+pub fn Move::hash(Self) -> Int32
+pub fn Move::index(Self) -> Int32
+pub fn Move::inverse(Self) -> Self
+pub fn Move::new(Face, Int32) -> Self?
+pub fn Move::to_string(Self) -> String
+pub impl Show for Move
+
+type Symmetry
+pub fn Symmetry::all() -> ArrayView[Self]
+pub fn Symmetry::face(Self, Face) -> Face
+pub fn Symmetry::inverse(Self) -> Self
+pub fn Symmetry::is_mirror(Self) -> Bool
+pub fn Symmetry::new(up~ : Face, right~ : Face, front~ : Face) -> Self?
+pub fn Symmetry::then(Self, Self) -> Self
+pub fn Symmetry::turn(Self, Move) -> Move
+
+// Type aliases
+
+// Traits

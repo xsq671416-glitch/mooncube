@@ -1,0 +1,95 @@
+// Generated file, DON'T EDIT IT
+package "xsq671416-glitch/mooncube/teach"
+
+import {
+  "xsq671416-glitch/mooncube",
+  "xsq671416-glitch/mooncube/notation",
+}
+
+// Values
+pub fn best_cross(@mooncube.Cube) -> Array[@mooncube.Move]
+
+pub fn lessons(@mooncube.Cube, first? : @mooncube.Face) -> Array[Lesson]
+
+pub fn next_lesson(@mooncube.Cube) -> Lesson?
+
+pub fn review(@mooncube.Cube, @notation.Alg) -> Review
+
+pub fn whole_solution(ArrayView[Lesson]) -> @notation.Alg
+
+// Errors
+
+// Types and methods
+#derive(Eq)
+pub(all) enum Case {
+  CrossEdge
+  CornerRight
+  CornerFront
+  CornerUp
+  CornerOut
+  EdgeRight
+  EdgeLeft
+  EdgeOut
+  Dot
+  Elbow
+  Line
+  NoCorner
+  OneCorner
+  TwoCorners
+  Pair
+  NoPair
+  ThreeEdges
+  FourEdges
+  LastTurn
+}
+pub fn Case::equal(Self, Self) -> Bool
+
+#derive(Eq)
+pub(all) enum Language {
+  English
+  Chinese
+}
+pub fn Language::equal(Self, Self) -> Bool
+
+pub(all) struct Lesson {
+  stage : Stage
+  case : Case
+  piece : Array[@mooncube.Face]
+  setup : @notation.Alg
+  alg : @notation.Alg
+}
+pub fn Lesson::explain(Self, language? : Language, name? : (@mooncube.Face) -> String) -> String
+pub fn Lesson::whole(Self) -> @notation.Alg
+
+pub(all) struct Mark {
+  stage : Stage
+  after : Int32
+}
+
+pub(all) struct Review {
+  bottom : @mooncube.Face
+  marks : Array[Mark]
+}
+
+#derive(Compare, Eq)
+pub(all) enum Stage {
+  Cross
+  FirstLayer
+  SecondLayer
+  TopCross
+  TopFace
+  TopCorners
+  TopEdges
+}
+pub fn Stage::all() -> Array[Self]
+pub fn Stage::compare(Self, Self) -> Int32
+pub fn Stage::equal(Self, Self) -> Bool
+pub fn Stage::is_done(Self, @mooncube.Cube) -> Bool
+pub fn Stage::of(@mooncube.Cube) -> Self?
+pub fn Stage::title(Self, language? : Language) -> String
+pub fn Stage::to_string(Self) -> String
+pub impl Show for Stage
+
+// Type aliases
+
+// Traits

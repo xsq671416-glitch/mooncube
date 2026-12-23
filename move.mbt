@@ -33,7 +33,7 @@ pub fn Face::letter(self : Face) -> Char {
 
 ///|
 /// Position of the face in `U R F D L B`, from 0 to 5.
-pub fn Face::index(self : Face) -> Int {
+pub fn Face::index(self : Face) -> Int32 {
   match self {
     U => 0
     R => 1
@@ -46,7 +46,7 @@ pub fn Face::index(self : Face) -> Int {
 
 ///|
 /// The face with the given index. Aborts when the index is not in `0..<6`.
-pub fn Face::from_index(index : Int) -> Face {
+pub fn Face::from_index(index : Int32) -> Face {
   all_faces[index]
 }
 
@@ -62,37 +62,37 @@ pub fn Face::opposite(self : Face) -> Face {
 #derive(Eq, Compare, Hash)
 pub struct Move {
   face : Face
-  turns : Int
+  turns : Int32
 }
 
 ///|
 /// Makes a move from any number of quarter turns; `None` if nothing is left
 /// after whole turns are taken away.
-pub fn Move::new(face : Face, turns : Int) -> Move? {
+pub fn Move::new(face : Face, turns : Int32) -> Move? {
   let t = (turns % 4 + 4) % 4
   if t == 0 {
     None
   } else {
-    Some({ face, turns: t })
+    Some({ face, turns: t, })
   }
 }
 
 ///|
 /// The 18 moves are numbered `face * 3 + turns - 1`.
-pub fn Move::index(self : Move) -> Int {
+pub fn Move::index(self : Move) -> Int32 {
   self.face.index() * 3 + self.turns - 1
 }
 
 ///|
 /// The inverse of `Move::index`. Aborts when the index is not in `0..<18`.
-pub fn Move::from_index(index : Int) -> Move {
-  { face: Face::from_index(index / 3), turns: index % 3 + 1 }
+pub fn Move::from_index(index : Int32) -> Move {
+  { face: Face::from_index(index / 3), turns: index % 3 + 1, }
 }
 
 ///|
 /// The move that undoes this one.
 pub fn Move::inverse(self : Move) -> Move {
-  { face: self.face, turns: 4 - self.turns }
+  { face: self.face, turns: 4 - self.turns, }
 }
 
 ///|

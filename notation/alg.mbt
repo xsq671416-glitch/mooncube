@@ -36,13 +36,13 @@ pub impl Show for Grip with fn output(self, logger) {
 /// `Turn(Outer(R), -1)`.
 #derive(Eq)
 pub(all) enum Node {
-  Turn(Grip, Int)
+  Turn(Grip, Int32)
   /// `(R U R' U')3`
-  Group(Array[Node], Int)
+  Group(Array[Node], Int32)
   /// `[A, B]`, short for `A B A' B'`
-  Commutator(Array[Node], Array[Node], Int)
+  Commutator(Array[Node], Array[Node], Int32)
   /// `[A: B]`, short for `A B A'`
-  Conjugate(Array[Node], Array[Node], Int)
+  Conjugate(Array[Node], Array[Node], Int32)
 }
 
 ///|
@@ -68,14 +68,9 @@ pub fn Alg::nodes(self : Alg) -> ArrayView[Node] {
 pub fn Alg::from_moves(moves : ArrayView[@mooncube.Move]) -> Alg {
   {
     nodes: [
-      for m in moves => Turn(
-        Outer(m.face),
-        if m.turns == 3 {
-          -1
-        } else {
-          m.turns
-        },
-      )
+      for m in moves => {
+        Turn(Outer(m.face), if m.turns == 3 { -1 } else { m.turns })
+      }
     ],
   }
 }
@@ -83,11 +78,11 @@ pub fn Alg::from_moves(moves : ArrayView[@mooncube.Move]) -> Alg {
 ///|
 /// One algorithm after another.
 pub impl Add for Alg with fn add(self, other) {
-  { nodes: [..self.nodes, ..other.nodes] }
+  { nodes: [..self.nodes, ..other.nodes], }
 }
 
 ///|
-fn write_amount(logger : &Logger, n : Int) -> Unit {
+fn write_amount(logger : &Logger, n : Int32) -> Unit {
   let a = n.abs()
   if a != 1 {
     logger.write_string(a.to_string())
@@ -160,7 +155,7 @@ fn invert(nodes : Array[Node]) -> Array[Node] {
 ///|
 /// The algorithm that undoes this one. Commutators and conjugates stay short.
 pub fn Alg::inverse(self : Alg) -> Alg {
-  { nodes: invert(self.nodes) }
+  { nodes: invert(self.nodes), }
 }
 
 ///|
@@ -170,7 +165,7 @@ fn expand_into(out : Array[Turn], nodes : Array[Node]) -> Unit {
       Turn(grip, n) => {
         let turns = (n % 4 + 4) % 4
         if turns != 0 {
-          out.push({ grip, turns })
+          out.push({ grip, turns, })
         }
       }
       Group(a, n) => repeat_into(out, a, n)
@@ -182,7 +177,7 @@ fn expand_into(out : Array[Turn], nodes : Array[Node]) -> Unit {
 }
 
 ///|
-fn repeat_into(out : Array[Turn], nodes : Array[Node], n : Int) -> Unit {
+fn repeat_into(out : Array[Turn], nodes : Array[Node], n : Int32) -> Unit {
   let nodes = if n < 0 { invert(nodes) } else { nodes }
   for _ in 0..<n.abs() {
     expand_into(out, nodes)
@@ -228,5 +223,5 @@ fn mirror_face(f : @mooncube.Face) -> @mooncube.Face {
 ///|
 /// The same algorithm for the other hand: left and right change places.
 pub fn Alg::mirror(self : Alg) -> Alg {
-  { nodes: mirror_nodes(self.nodes) }
+  { nodes: mirror_nodes(self.nodes), }
 }

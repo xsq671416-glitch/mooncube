@@ -16,10 +16,10 @@ fn project(p : (Double, Double, Double)) -> (Double, Double) {
 }
 
 ///|
-fn spot(index : Int) -> (Double, Double, Double) {
+fn spot(index : Int32) -> (Double, Double, Double) {
   let (x, y, z) = @mooncube.sticker_position(index)
   // the surface is 1.5 cubies away from the middle
-  fn flat(v : Int) -> Double {
+  fn flat(v : Int32) -> Double {
     if v.abs() == 2 {
       v.to_double() * 0.75
     } else {
@@ -48,7 +48,7 @@ fn write_solid(
   cy : Double,
   unit : Double,
   palette : Palette,
-  shown : (Int) -> Bool,
+  shown : (Int32) -> Bool,
 ) -> Unit {
   let colors = cube.stickers()
   fn point(p : (Double, Double, Double)) -> String {
@@ -65,7 +65,9 @@ fn write_solid(
         between(d, b, 1.25),
         between(a, c, 1.25),
         between(b, d, 1.25),
-      ].map(point).join(" ")
+      ]
+      .map(point)
+      .join(" ")
     sb.write_string(
       "<polygon points=\"\{outline}\" fill=\"\{palette.body}\" stroke=\"\{palette.body}\" stroke-width=\"\{fmt(unit * 0.08)}\" stroke-linejoin=\"round\"/>",
     )
@@ -109,12 +111,12 @@ fn sub(
 /// Where to draw the arrows for a turn: for each layer that moves, the numbers
 /// of the first and the last sticker along the arrow. Turns round the front
 /// axis are shown on top, all others in front.
-pub fn arrows(turn : @notation.Turn) -> Array[(Int, Int)] {
+pub fn arrows(turn : @notation.Turn) -> Array[(Int32, Int32)] {
   // front face: 18 19 20 / 21 22 23 / 24 25 26, top face: ... / 6 7 8
   let left = [(20, 18), (23, 21), (26, 24)]
   let up = [(26, 20), (25, 19), (24, 18)]
   let right = [(6, 8), (3, 5), (0, 2)]
-  fn back(a : Array[(Int, Int)]) -> Array[(Int, Int)] {
+  fn back(a : Array[(Int32, Int32)]) -> Array[(Int32, Int32)] {
     a.map(r => (r.1, r.0))
   }
 
@@ -167,7 +169,10 @@ fn write_arrows(
     )
     let heads = if turn.turns == 2 { 2 } else { 1 }
     for h in 0..<heads {
-      let (x, y) = (bx - dx * 0.42 * h.to_double(), by - dy * 0.42 * h.to_double())
+      let (x, y) = (
+        bx - dx * 0.42 * h.to_double(),
+        by - dy * 0.42 * h.to_double(),
+      )
       let (px, py) = (x - dx * 0.4, y - dy * 0.4)
       sketch.write_string(
         "M\{fmt(px - dy * 0.32)} \{fmt(py + dx * 0.32)}L\{fmt(x)} \{fmt(y)}L\{fmt(px + dy * 0.32)} \{fmt(py - dx * 0.32)}",
@@ -192,11 +197,11 @@ fn write_arrows(
 /// `hold` is the way the cube is held, if it has been turned over.
 pub fn solid(
   cube : @mooncube.Cube,
-  size? : Double = 40,
-  palette? : Palette = Palette::new(),
+  size~ : Double = 40,
+  palette~ : Palette = Palette::new(),
   turn? : @notation.Turn,
-  shown? : (Int) -> Bool = _ => true,
-  hold? : @notation.Hold = @notation.Hold::new(),
+  shown~ : (Int32) -> Bool = _ => true,
+  hold~ : @notation.Hold = @notation.Hold::new(),
 ) -> String {
   let sb = StringBuilder()
   let (w, h) = (size * 4.6, size * 4.9)
@@ -223,10 +228,10 @@ pub fn solid(
 pub fn sheet(
   cube : @mooncube.Cube,
   alg : @notation.Alg,
-  columns? : Int = 6,
-  size? : Double = 26,
-  palette? : Palette = Palette::new(),
-  hold? : @notation.Hold = @notation.Hold::new(),
+  columns~ : Int32 = 6,
+  size~ : Double = 26,
+  palette~ : Palette = Palette::new(),
+  hold~ : @notation.Hold = @notation.Hold::new(),
 ) -> String {
   let turns = alg.expand()
   let count = turns.length() + 1
@@ -262,7 +267,12 @@ pub fn sheet(
     )
   }
   let rows = (count + columns - 1) / columns
-  svg(w * columns.to_double(), h * rows.to_double(), alg.to_string(), sb.to_string())
+  svg(
+    w * columns.to_double(),
+    h * rows.to_double(),
+    alg.to_string(),
+    sb.to_string(),
+  )
 }
 
 ///|

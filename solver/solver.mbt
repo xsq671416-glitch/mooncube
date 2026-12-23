@@ -14,7 +14,7 @@ struct Solver {
 
 ///|
 pub fn Solver::new() -> Solver {
-  { tables: Tables::new() }
+  { tables: Tables::new(), }
 }
 
 ///|
@@ -24,11 +24,11 @@ priv struct View {
   back : @mooncube.Symmetry
   /// this is the inverse of the cube, so the answer must be turned round
   inverted : Bool
-  edges : FixedArray[Int]
-  twist : Int
-  flip : Int
-  slice : Int
-  corner : Int
+  edges : FixedArray[Int32]
+  twist : Int32
+  flip : Int32
+  slice : Int32
+  corner : Int32
 }
 
 ///|
@@ -53,19 +53,19 @@ fn View::new(
 ///|
 priv struct Search {
   tables : Tables
-  goal : Int
-  effort : Int
-  mut nodes : Int
+  goal : Int32
+  effort : Int32
+  mut nodes : Int32
   /// length of the best answer so far
-  mut best : Int
+  mut best : Int32
   mut answer : Array[@mooncube.Move]
   mut view : View
-  path : FixedArray[Int]
+  path : FixedArray[Int32]
   // scratch space for the edges at the start of phase 2
-  edges : FixedArray[Int]
-  other : FixedArray[Int]
-  eight : FixedArray[Int]
-  four : FixedArray[Int]
+  edges : FixedArray[Int32]
+  other : FixedArray[Int32]
+  eight : FixedArray[Int32]
+  four : FixedArray[Int32]
 }
 
 ///|
@@ -78,7 +78,7 @@ fn Search::over(self : Search) -> Bool {
 ///|
 /// Turning the same face twice in a row is pointless, and of two opposite
 /// faces only one order has to be tried.
-fn pointless(face : Int, last : Int) -> Bool {
+fn pointless(face : Int32, last : Int32) -> Bool {
   face == last || face + 3 == last
 }
 
@@ -86,13 +86,13 @@ fn pointless(face : Int, last : Int) -> Bool {
 /// Looks for all ways to end phase 1 after exactly `togo` more moves.
 fn Search::phase1(
   self : Search,
-  twist : Int,
-  flip : Int,
-  slice : Int,
-  corner : Int,
-  depth : Int,
-  togo : Int,
-  last : Int,
+  twist : Int32,
+  flip : Int32,
+  slice : Int32,
+  corner : Int32,
+  depth : Int32,
+  togo : Int32,
+  last : Int32,
 ) -> Unit {
   let t = self.tables
   if togo == 0 {
@@ -144,9 +144,9 @@ fn Search::phase1(
 ///|
 fn Search::start_phase2(
   self : Search,
-  corner : Int,
-  depth : Int,
-  last : Int,
+  corner : Int32,
+  depth : Int32,
+  last : Int32,
 ) -> Unit {
   let t = self.tables
   // a phase 2 longer than 10 moves takes too long to rule out
@@ -192,12 +192,12 @@ fn Search::start_phase2(
 /// Tries to finish with exactly `togo` moves.
 fn Search::phase2(
   self : Search,
-  corner : Int,
-  edge : Int,
-  four : Int,
-  depth : Int,
-  togo : Int,
-  last : Int,
+  corner : Int32,
+  edge : Int32,
+  four : Int32,
+  depth : Int32,
+  togo : Int32,
+  last : Int32,
 ) -> Bool {
   if togo == 0 {
     return corner == 0 && edge == 0 && four == 0
@@ -229,7 +229,7 @@ fn Search::phase2(
 
 ///|
 /// Remembers the path as the best answer, seen from the original side.
-fn Search::keep(self : Search, length : Int) -> Unit {
+fn Search::keep(self : Search, length : Int32) -> Unit {
   let moves = Array::makei(length, i => {
     self.view.back.turn(@mooncube.Move::from_index(self.path[i]))
   })
@@ -253,8 +253,8 @@ fn Search::keep(self : Search, length : Int) -> Unit {
 pub fn Solver::solve(
   self : Solver,
   cube : @mooncube.Cube,
-  goal? : Int = 20,
-  effort? : Int = 1000000,
+  goal~ : Int32 = 20,
+  effort~ : Int32 = 1000000,
 ) -> Array[@mooncube.Move] {
   if cube.is_solved() {
     return []

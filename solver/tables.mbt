@@ -1,15 +1,15 @@
 ///|
 /// Turns that keep a cube inside phase 2: U and D freely, the others only by
 /// half turns. Numbers are `Move::index`.
-let phase2_moves : FixedArray[Int] = [0, 1, 2, 9, 10, 11, 4, 7, 13, 16]
+let phase2_moves : FixedArray[Int32] = [0, 1, 2, 9, 10, 11, 4, 7, 13, 16]
 
 ///|
 /// Where the pieces go in each of the 18 moves.
 priv struct Effect {
-  corners : FixedArray[Int]
-  twists : FixedArray[Int]
-  edges : FixedArray[Int]
-  flips : FixedArray[Int]
+  corners : FixedArray[Int32]
+  twists : FixedArray[Int32]
+  edges : FixedArray[Int32]
+  flips : FixedArray[Int32]
 }
 
 ///|
@@ -28,13 +28,13 @@ let effects : FixedArray[Effect] = FixedArray::makei(18, m => {
 /// being solved.
 priv struct Tables {
   // coordinate after a move: table[coordinate * 18 + move]
-  twist : FixedArray[Int]
-  flip : FixedArray[Int]
-  slice : FixedArray[Int]
-  corner : FixedArray[Int]
+  twist : FixedArray[Int32]
+  flip : FixedArray[Int32]
+  slice : FixedArray[Int32]
+  corner : FixedArray[Int32]
   // coordinate after a phase 2 move: table[coordinate * 10 + index]
-  edge : FixedArray[Int]
-  four : FixedArray[Int]
+  edge : FixedArray[Int32]
+  four : FixedArray[Int32]
   // how many moves are needed at least to bring two coordinates home
   twist_slice : FixedArray[Byte]
   flip_slice : FixedArray[Byte]
@@ -47,11 +47,11 @@ priv struct Tables {
 /// coordinate reached by a move. Only the first turn of each face is worked
 /// out on pieces; the second and third are looked up in the table itself.
 fn move_table(
-  size : Int,
-  moves : FixedArray[Int],
-  set : (Int) -> Unit,
-  after : (Effect) -> Int,
-) -> FixedArray[Int] {
+  size : Int32,
+  moves : FixedArray[Int32],
+  set : (Int32) -> Unit,
+  after : (Effect) -> Int32,
+) -> FixedArray[Int32] {
   let width = moves.length()
   let table = FixedArray::make(size * width, 0)
   let repeated = FixedArray::makei(width, k => {
@@ -80,11 +80,11 @@ fn move_table(
 /// Distances from home for every pair of coordinates, found by going outwards
 /// from the solved pair one move at a time.
 fn distance_table(
-  a : FixedArray[Int],
-  b : FixedArray[Int],
-  size_a : Int,
-  size_b : Int,
-  width : Int,
+  a : FixedArray[Int32],
+  b : FixedArray[Int32],
+  size_a : Int32,
+  size_b : Int32,
+  width : Int32,
 ) -> FixedArray[Byte] {
   let unknown = b'\xFF'
   let size = size_a * size_b

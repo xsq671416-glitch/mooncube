@@ -5,7 +5,7 @@
 #derive(Eq)
 pub struct Turn {
   grip : Grip
-  turns : Int
+  turns : Int32
 }
 
 ///|
@@ -20,7 +20,7 @@ pub impl Show for Turn with fn output(self, logger) {
 
 ///|
 /// Which axis the turn goes round: 0 for U and D, 1 for R and L, 2 for F and B.
-fn Turn::axis(self : Turn) -> Int {
+fn Turn::axis(self : Turn) -> Int32 {
   match self.grip {
     Outer(f) | Wide(f) => f.index() % 3
     E | Y => 0
@@ -40,7 +40,7 @@ struct Hold {
 ///|
 /// The cube held the normal way.
 pub fn Hold::new() -> Hold {
-  { at: FixedArray::makei(6, i => @mooncube.Face::from_index(i)) }
+  { at: FixedArray::makei(6, i => @mooncube.Face::from_index(i)), }
 }
 
 ///|
@@ -58,7 +58,7 @@ pub fn Hold::is_home(self : Hold) -> Bool {
 ///|
 /// Four sides in the order in which one quarter turn sends each to the next,
 /// for y, x and z.
-let cycles : FixedArray[FixedArray[Int]] = [
+let cycles : FixedArray[FixedArray[Int32]] = [
   [2, 4, 5, 1], // y: F -> L -> B -> R
   [2, 0, 5, 3], // x: F -> U -> B -> D
   [0, 1, 3, 4], // z: U -> R -> D -> L
@@ -82,7 +82,7 @@ pub fn Hold::symmetry(self : Hold) -> @mooncube.Symmetry {
 }
 
 ///|
-fn Hold::rotate(self : Hold, axis : Int, turns : Int) -> Hold {
+fn Hold::rotate(self : Hold, axis : Int32, turns : Int32) -> Hold {
   let c = cycles[axis]
   let at = self.at.copy()
   for i in 0..<4 {
@@ -101,7 +101,7 @@ fn Hold::rotate(self : Hold, axis : Int, turns : Int) -> Hold {
 pub fn Hold::follow(self : Hold, turn : Turn) -> (Array[@mooncube.Move], Hold) {
   let n = turn.turns
   let axis = turn.axis()
-  fn face(side : Int, n : Int) -> Array[@mooncube.Move] {
+  fn face(side : Int32, n : Int32) -> Array[@mooncube.Move] {
     match @mooncube.Move::new(self.at[side], n) {
       Some(m) => [m]
       None => []
@@ -167,7 +167,7 @@ pub(all) enum Metric {
 
 ///|
 /// What one turn counts.
-pub fn Turn::cost(self : Turn, metric? : Metric = Half) -> Int {
+pub fn Turn::cost(self : Turn, metric~ : Metric = Half) -> Int32 {
   let quarters = if self.turns == 2 { 2 } else { 1 }
   match (self.grip, metric) {
     (X | Y | Z, Execution) => 1
@@ -181,7 +181,7 @@ pub fn Turn::cost(self : Turn, metric? : Metric = Half) -> Int {
 
 ///|
 /// Length of the algorithm. Turns are counted as written, so `R R` is 2.
-pub fn Alg::length(self : Alg, metric? : Metric = Half) -> Int {
+pub fn Alg::length(self : Alg, metric~ : Metric = Half) -> Int32 {
   let mut sum = 0
   for t in self.expand() {
     sum += t.cost(metric~)
@@ -206,11 +206,15 @@ pub fn Alg::simplify(self : Alg) -> Alg {
       if n == 0 {
         done.remove(i) |> ignore
       } else {
-        done[i] = { grip: t.grip, turns: n }
+        done[i] = { grip: t.grip, turns: n, }
       }
     } else {
       done.push(t)
     }
   }
-  { nodes: [ for t in done => Turn(t.grip, if t.turns == 3 { -1 } else { t.turns }) ] }
+  {
+    nodes: [
+      for t in done => Turn(t.grip, if t.turns == 3 { -1 } else { t.turns })
+    ],
+  }
 }

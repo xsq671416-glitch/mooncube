@@ -1,7 +1,7 @@
 ///|
 /// Where a single edge goes. An edge is described by one number, its place
 /// times two plus its flip.
-let edge_goes : FixedArray[FixedArray[Int]] = FixedArray::makei(18, m => {
+let edge_goes : FixedArray[FixedArray[Int32]] = FixedArray::makei(18, m => {
   let c = @mooncube.Cube::solved().turn(@mooncube.Move::from_index(m))
   let to = FixedArray::make(24, 0)
   for place in 0..<12 {
@@ -15,7 +15,7 @@ let edge_goes : FixedArray[FixedArray[Int]] = FixedArray::makei(18, m => {
 })
 
 ///|
-fn find_edge(c : @mooncube.Cube, piece : Int) -> Int {
+fn find_edge(c : @mooncube.Cube, piece : Int32) -> Int32 {
   for i in 0..<12 {
     if c.edge_at(i) == piece {
       return i * 2 + c.edge_flip(i)
@@ -29,7 +29,10 @@ fn find_edge(c : @mooncube.Cube, piece : Int) -> Int {
 /// everything one move deeper at a time. With all four edges of the cross
 /// there are only 190 080 cases, so this is quick, and no cross needs more
 /// than 8 moves.
-fn bring_home(c : @mooncube.Cube, pieces : Array[Int]) -> Array[@mooncube.Move] {
+fn bring_home(
+  c : @mooncube.Cube,
+  pieces : Array[Int32],
+) -> Array[@mooncube.Move] {
   let size = pieces.fold(init=1, (n, _) => n * 24)
   let home = pieces.fold(init=0, (n, p) => n * 24 + p * 2)
   let start = pieces.fold(init=0, (n, p) => n * 24 + find_edge(c, p))
@@ -59,7 +62,7 @@ fn bring_home(c : @mooncube.Cube, pieces : Array[Int]) -> Array[@mooncube.Move] 
 }
 
 ///|
-fn move_state(state : Int, n : Int, m : Int) -> Int {
+fn move_state(state : Int32, n : Int32, m : Int32) -> Int32 {
   let to = edge_goes[m]
   let mut rest = state
   let mut out = 0

@@ -1,6 +1,6 @@
 ///|
 /// Roughly what a phone sees indoors, in the order U R F D L B.
-let camera : Array[(Int, Int, Int)] = [
+let camera : Array[(Int32, Int32, Int32)] = [
   (196, 200, 205),
   (165, 38, 42),
   (44, 132, 84),
@@ -15,15 +15,17 @@ let camera : Array[(Int, Int, Int)] = [
 fn photo(
   cube : @mooncube.Cube,
   rand : @random.Rand,
-  noise : Int,
+  noise : Int32,
   dark : Double,
-) -> Array[(Int, Int, Int)] {
+) -> Array[(Int32, Int32, Int32)] {
   let side = [ for _ in 0..<6 => 1.0 - rand.double() * dark ]
   let out = []
   for i, f in cube.stickers() {
     let (r, g, b) = camera[f.index()]
-    fn seen(v : Int) -> Int {
-      (v.to_double() * side[i / 9]).to_int() + rand.int(limit=noise * 2 + 1) - noise
+    fn seen(v : Int32) -> Int32 {
+      (v.to_double() * side[i / 9]).to_int() +
+      rand.int(limit=noise * 2 + 1) -
+      noise
     }
 
     out.push((seen(r), seen(g), seen(b)))
@@ -33,7 +35,7 @@ fn photo(
 
 ///|
 /// The simple way: every sticker gets the colour of the nearest centre.
-fn nearest(colors : Array[(Int, Int, Int)]) -> String {
+fn nearest(colors : Array[(Int32, Int32, Int32)]) -> String {
   let sb = StringBuilder()
   for c in colors {
     let mut best = 0

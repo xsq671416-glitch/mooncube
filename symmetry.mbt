@@ -7,15 +7,15 @@
 /// sides, and by `Cube::canonical` to recognise the same position again.
 struct Symmetry {
   /// face index -> face index
-  faces : FixedArray[Int]
+  faces : FixedArray[Int32]
   /// sticker index -> sticker index
-  stickers : FixedArray[Int]
+  stickers : FixedArray[Int32]
   mirror : Bool
 }
 
 ///|
 /// Directions of the faces U R F D L B, with x to the right, y up, z to you.
-let normals : FixedArray[(Int, Int, Int)] = [
+let normals : FixedArray[(Int32, Int32, Int32)] = [
   (0, 1, 0),
   (1, 0, 0),
   (0, 0, 1),
@@ -27,7 +27,7 @@ let normals : FixedArray[(Int, Int, Int)] = [
 ///|
 /// For each face: the direction of a row (left to right) and of a column
 /// (top to bottom) when you look straight at it.
-let right_down : FixedArray[((Int, Int, Int), (Int, Int, Int))] = [
+let right_down : FixedArray[((Int32, Int32, Int32), (Int32, Int32, Int32))] = [
   ((1, 0, 0), (0, 0, 1)),
   ((0, 0, -1), (0, -1, 0)),
   ((1, 0, 0), (0, -1, 0)),
@@ -39,7 +39,7 @@ let right_down : FixedArray[((Int, Int, Int), (Int, Int, Int))] = [
 ///|
 /// Centre of a sticker. Cubies are one unit apart and the cube is centred on
 /// the origin, so a sticker on the right face has x = 2.
-pub fn sticker_position(index : Int) -> (Int, Int, Int) {
+pub fn sticker_position(index : Int32) -> (Int32, Int32, Int32) {
   let f = index / 9
   let row = index % 9 / 3 - 1
   let col = index % 3 - 1
@@ -53,7 +53,7 @@ pub fn sticker_position(index : Int) -> (Int, Int, Int) {
 }
 
 ///|
-fn sticker_at(p : (Int, Int, Int)) -> Int {
+fn sticker_at(p : (Int32, Int32, Int32)) -> Int32 {
   for i in 0..<54 {
     if sticker_position(i) == p {
       return i
@@ -88,7 +88,7 @@ pub fn Symmetry::new(up~ : Face, right~ : Face, front~ : Face) -> Symmetry? {
   let det = (ry * uz - rz * uy) * fx +
     (rz * ux - rx * uz) * fy +
     (rx * uy - ry * ux) * fz
-  Some({ faces, stickers, mirror: det < 0 })
+  Some({ faces, stickers, mirror: det < 0, })
 }
 
 ///|
@@ -136,7 +136,11 @@ pub fn Symmetry::face(self : Symmetry, face : Face) -> Face {
 pub fn Symmetry::turn(self : Symmetry, m : Move) -> Move {
   {
     face: self.face(m.face),
-    turns: if self.mirror { 4 - m.turns } else { m.turns },
+    turns: if self.mirror {
+      4 - m.turns
+    } else {
+      m.turns
+    },
   }
 }
 
@@ -151,7 +155,7 @@ pub fn Symmetry::inverse(self : Symmetry) -> Symmetry {
   for i, x in self.stickers {
     stickers[x] = i
   }
-  { faces, stickers, mirror: self.mirror }
+  { faces, stickers, mirror: self.mirror, }
 }
 
 ///|

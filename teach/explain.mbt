@@ -7,7 +7,7 @@ pub(all) enum Language {
 
 ///|
 /// Name of the stage in the given language.
-pub fn Stage::title(self : Stage, language? : Language = English) -> String {
+pub fn Stage::title(self : Stage, language~ : Language = English) -> String {
   if language == English {
     return self.to_string()
   }
@@ -29,8 +29,8 @@ pub fn Stage::title(self : Stage, language? : Language = English) -> String {
 /// centre. Without it the letters U R F D L B are used.
 pub fn Lesson::explain(
   self : Lesson,
-  language? : Language = English,
-  name? : (@mooncube.Face) -> String = f => f.to_string(),
+  language~ : Language = English,
+  name~ : (@mooncube.Face) -> String = f => f.to_string(),
 ) -> String {
   let english = language == English
   let piece = {
@@ -98,17 +98,20 @@ pub fn Lesson::explain(
         "\{piece}角块就在目标位置的正上方，\{first}朝前。道理和朝右时一样，换成从前面做：F' 抬起空位，U' 推进去，F 放下去。"
       CornerUp =>
         "\{piece}角块就在目标位置的正上方，但\{first}朝上。先用 R U2 R' U' 把它翻到侧面，再照常用 R U R' 放进去。"
-      CornerOut => "\{piece}角块已经在底层，但位置或方向不对，先把它取出来。"
+      CornerOut =>
+        "\{piece}角块已经在底层，但位置或方向不对，先把它取出来。"
       EdgeRight =>
         "\{piece}棱块前面的颜色已经和中心块对上，要放到右边。先把它移开，取出目标位置前面的角块，让两块在顶层碰头，再一起放回去。"
       EdgeLeft =>
         "\{piece}棱块前面的颜色已经和中心块对上，要放到左边。做法和放右边左右对称。"
       EdgeOut =>
         "\{piece}棱块在中层，但不在自己的位置。随便放一块进去，就能把它顶出来。"
-      Dot => "顶面没有一条棱块朝上。这组转动会翻好两条，做完再看。"
+      Dot =>
+        "顶面没有一条棱块朝上。这组转动会翻好两条，做完再看。"
       Elbow =>
         "顶面有两条相邻的棱块朝上。把它们放在后面和左面，这组转动会翻好另外两条。"
-      Line => "顶面有两条相对的棱块朝上。让它们左右横放，这组转动会翻好另外两条。"
+      Line =>
+        "顶面有两条相对的棱块朝上。让它们左右横放，这组转动会翻好另外两条。"
       NoCorner =>
         "没有一个角块的顶色朝上。转动顶层，让左前角的顶色朝左，做完再看。"
       OneCorner =>
@@ -117,10 +120,12 @@ pub fn Lesson::explain(
         "有两个角块的顶色朝上。转动顶层，让左前角的顶色朝前，做完再看。"
       Pair =>
         "有一面的两个角块颜色相同，说明它们的顺序是对的。把这一面放在左边，这组转动会交换右边两个角块。"
-      NoPair => "四面都没有颜色相同的两个角块。随便从哪面做一次，就会出现一对。"
+      NoPair =>
+        "四面都没有颜色相同的两个角块。随便从哪面做一次，就会出现一对。"
       ThreeEdges =>
         "有一条棱块和两边的角块颜色一致。把它放在后面，这组转动会让另外三条依次换位。"
-      FourEdges => "没有一条棱块对得上。随便从哪面做一次，就会有一条对上。"
+      FourEdges =>
+        "没有一条棱块对得上。随便从哪面做一次，就会有一条对上。"
       LastTurn => "转动顶层，直到每一面都对齐。"
     }
   }

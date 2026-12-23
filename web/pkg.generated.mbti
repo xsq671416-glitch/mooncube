@@ -1,0 +1,29 @@
+// Generated file, DON'T EDIT IT
+package "xsq671416-glitch/mooncube/web"
+
+// Values
+pub fn check(String, Bool) -> String
+
+pub fn film(String, String, Bool) -> String
+
+pub fn follow(String, String, Bool) -> String
+
+pub fn picture(String, String, Double) -> String
+
+pub fn places() -> String
+
+pub fn read(FixedArray[Int32]) -> String
+
+pub fn scramble() -> String
+
+pub fn solve(String, Int32, Bool) -> String
+
+pub fn teach(String, Bool) -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

@@ -34,7 +34,7 @@ test "random cubes are solved stage by stage" {
 
 ///|
 /// The colour (centre name) of a sticker, by its number.
-fn sticker(c : @mooncube.Cube, i : Int) -> @mooncube.Face {
+fn sticker(c : @mooncube.Cube, i : Int32) -> @mooncube.Face {
   c.stickers()[i]
 }
 
@@ -77,13 +77,15 @@ test "what a lesson says about the cube is true" {
 
 ///|
 test "words of a lesson" {
-  let name = (f : @mooncube.Face) => match f {
-    U => "white"
-    R => "red"
-    F => "green"
-    D => "yellow"
-    L => "orange"
-    B => "blue"
+  let name = (f : @mooncube.Face) => {
+    match f {
+      U => "white"
+      R => "red"
+      F => "green"
+      D => "yellow"
+      L => "orange"
+      B => "blue"
+    }
   }
   let c = cube("R U' R'")
   let lessons = @teach.lessons(c)

@@ -1,0 +1,35 @@
+// Generated file, DON'T EDIT IT
+package "xsq671416-glitch/mooncube/draw"
+
+import {
+  "xsq671416-glitch/mooncube",
+  "xsq671416-glitch/mooncube/notation",
+}
+
+// Values
+pub fn arrows(@notation.Turn) -> Array[(Int32, Int32)]
+
+pub fn net(@mooncube.Cube, size? : Double, palette? : Palette) -> String
+
+pub fn sheet(@mooncube.Cube, @notation.Alg, columns? : Int32, size? : Double, palette? : Palette, hold? : @notation.Hold) -> String
+
+pub fn solid(@mooncube.Cube, size? : Double, palette? : Palette, turn? : @notation.Turn, shown? : (Int32) -> Bool, hold? : @notation.Hold) -> String
+
+pub fn terminal(@mooncube.Cube, color? : Bool, palette? : Palette) -> String
+
+// Errors
+
+// Types and methods
+pub(all) struct Palette {
+  colors : FixedArray[String]
+  english : FixedArray[String]
+  chinese : FixedArray[String]
+  grey : String
+  body : String
+}
+pub fn Palette::color(Self, @mooncube.Face) -> String
+pub fn Palette::new() -> Self
+
+// Type aliases
+
+// Traits

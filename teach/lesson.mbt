@@ -74,17 +74,17 @@ fn alg(text : String) -> @notation.Alg {
 
 ///|
 /// `y`, `y2`, `y'` or nothing.
-fn turn_cube(n : Int) -> @notation.Alg {
+fn turn_cube(n : Int32) -> @notation.Alg {
   one(Y, n)
 }
 
 ///|
-fn turn_top(n : Int) -> @notation.Alg {
+fn turn_top(n : Int32) -> @notation.Alg {
   one(Outer(U), n)
 }
 
 ///|
-fn one(grip : @notation.Grip, n : Int) -> @notation.Alg {
+fn one(grip : @notation.Grip, n : Int32) -> @notation.Alg {
   match (n % 4 + 4) % 4 {
     0 => @notation.Alg::new([])
     3 => @notation.Alg::new([Turn(grip, -1)])
@@ -210,7 +210,7 @@ fn first_layer_lesson(c : @mooncube.Cube) -> Lesson {
 
 ///|
 /// R F L B, the order in which `y` sends the sides round.
-fn side_number(f : @mooncube.Face) -> Int {
+fn side_number(f : @mooncube.Face) -> Int32 {
   match f {
     R => 0
     F => 1
@@ -234,7 +234,11 @@ fn second_layer_lesson(c : @mooncube.Cube) -> Lesson {
       let to_right = (top + n + 4) % 4 == 0
       return {
         stage: SecondLayer,
-        case: if to_right { EdgeRight } else { EdgeLeft },
+        case: if to_right {
+          EdgeRight
+        } else {
+          EdgeLeft
+        },
         piece: edge_faces[piece],
         setup: turn_cube(n) + turn_top(1 - i - n),
         alg: alg(if to_right { right } else { left }),
@@ -259,10 +263,10 @@ fn second_layer_lesson(c : @mooncube.Cube) -> Lesson {
 fn top_lesson(
   stage : Stage,
   case : Case,
-  turns : Int,
+  turns : Int32,
   text : String,
 ) -> Lesson {
-  { stage, case, piece: [], setup: turn_top(turns), alg: alg(text) }
+  { stage, case, piece: [], setup: turn_top(turns), alg: alg(text), }
 }
 
 ///|
@@ -377,7 +381,7 @@ fn turn_down(face : @mooncube.Face) -> @notation.Alg {
 /// the bottom.
 pub fn lessons(
   cube : @mooncube.Cube,
-  first? : @mooncube.Face = D,
+  first~ : @mooncube.Face = D,
 ) -> Array[Lesson] {
   let begin = turn_down(first)
   let out = []

@@ -17,10 +17,10 @@ let edge_names : FixedArray[String] = [
 /// is twisted or flipped there. Values are never changed in place, so a cube
 /// can be shared freely.
 struct Cube {
-  cp : FixedArray[Int]
-  co : FixedArray[Int]
-  ep : FixedArray[Int]
-  eo : FixedArray[Int]
+  cp : FixedArray[Int32]
+  co : FixedArray[Int32]
+  ep : FixedArray[Int32]
+  eo : FixedArray[Int32]
 }
 
 ///|
@@ -51,25 +51,25 @@ pub impl Eq for Cube with fn equal(self, other) {
 
 ///|
 /// Which corner (0..<8) sits in place `i`.
-pub fn Cube::corner_at(self : Cube, i : Int) -> Int {
+pub fn Cube::corner_at(self : Cube, i : Int32) -> Int32 {
   self.cp[i]
 }
 
 ///|
 /// Clockwise twist (0, 1 or 2) of the corner in place `i`.
-pub fn Cube::corner_twist(self : Cube, i : Int) -> Int {
+pub fn Cube::corner_twist(self : Cube, i : Int32) -> Int32 {
   self.co[i]
 }
 
 ///|
 /// Which edge (0..<12) sits in place `i`.
-pub fn Cube::edge_at(self : Cube, i : Int) -> Int {
+pub fn Cube::edge_at(self : Cube, i : Int32) -> Int32 {
   self.ep[i]
 }
 
 ///|
 /// Flip (0 or 1) of the edge in place `i`.
-pub fn Cube::edge_flip(self : Cube, i : Int) -> Int {
+pub fn Cube::edge_flip(self : Cube, i : Int32) -> Int32 {
   self.eo[i]
 }
 
@@ -101,21 +101,26 @@ pub fn Cube::inverse(self : Cube) -> Cube {
 
 ///|
 fn quarter(
-  cp : FixedArray[Int],
-  co : FixedArray[Int],
-  ep : FixedArray[Int],
-  eo : FixedArray[Int],
+  cp : FixedArray[Int32],
+  co : FixedArray[Int32],
+  ep : FixedArray[Int32],
+  eo : FixedArray[Int32],
 ) -> Cube {
-  { cp, co, ep, eo }
+  { cp, co, ep, eo, }
 }
 
 ///|
 let quarters : FixedArray[Cube] = {
-  let c0 : FixedArray[Int] = [0, 0, 0, 0, 0, 0, 0, 0]
-  let e0 : FixedArray[Int] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  let c0 : FixedArray[Int32] = [0, 0, 0, 0, 0, 0, 0, 0]
+  let e0 : FixedArray[Int32] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
   [
     // U
-    quarter([3, 0, 1, 2, 4, 5, 6, 7], c0, [3, 0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11], e0),
+    quarter(
+      [3, 0, 1, 2, 4, 5, 6, 7],
+      c0,
+      [3, 0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11],
+      e0,
+    ),
     // R
     quarter(
       [4, 1, 2, 0, 7, 5, 6, 3],
@@ -131,7 +136,12 @@ let quarters : FixedArray[Cube] = {
       [0, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0],
     ),
     // D
-    quarter([0, 1, 2, 3, 5, 6, 7, 4], c0, [0, 1, 2, 3, 5, 6, 7, 4, 8, 9, 10, 11], e0),
+    quarter(
+      [0, 1, 2, 3, 5, 6, 7, 4],
+      c0,
+      [0, 1, 2, 3, 5, 6, 7, 4, 8, 9, 10, 11],
+      e0,
+    ),
     // L
     quarter(
       [0, 2, 6, 3, 4, 1, 5, 7],
@@ -185,7 +195,7 @@ pub fn Cube::is_solved(self : Cube) -> Bool {
 }
 
 ///|
-fn parity(p : FixedArray[Int]) -> Int {
+fn parity(p : FixedArray[Int32]) -> Int32 {
   let mut n = 0
   for i in 0..<p.length() {
     for j in (i + 1)..<p.length() {
@@ -198,7 +208,7 @@ fn parity(p : FixedArray[Int]) -> Int {
 }
 
 ///|
-fn check_perm(p : ArrayView[Int], n : Int) -> Int? {
+fn check_perm(p : ArrayView[Int32], n : Int32) -> Int32? {
   if p.length() != n {
     return Some(-1)
   }
@@ -216,10 +226,10 @@ fn check_perm(p : ArrayView[Int], n : Int) -> Int? {
 /// Builds a cube from piece numbers and checks that it can be reached by
 /// turning faces. Orders are the same as in `corner_at` and `edge_at`.
 pub fn Cube::from_pieces(
-  corners~ : ArrayView[Int],
-  twists~ : ArrayView[Int],
-  edges~ : ArrayView[Int],
-  flips~ : ArrayView[Int],
+  corners~ : ArrayView[Int32],
+  twists~ : ArrayView[Int32],
+  edges~ : ArrayView[Int32],
+  flips~ : ArrayView[Int32],
 ) -> Cube raise CubeError {
   if check_perm(corners, 8) is Some(i) {
     raise DuplicateCorner(place_name(corner_names, i))
@@ -244,7 +254,7 @@ pub fn Cube::from_pieces(
 }
 
 ///|
-fn place_name(names : FixedArray[String], i : Int) -> String {
+fn place_name(names : FixedArray[String], i : Int32) -> String {
   if i < 0 {
     "?"
   } else {

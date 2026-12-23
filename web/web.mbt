@@ -58,12 +58,15 @@ fn problem(e : @mooncube.CubeError, chinese : Bool) -> String {
   let names = @draw.Palette::new().chinese
   match e {
     BadLength(n) => "要 54 个色块，现在有 \{n} 个"
-    BadLetter(i, c) => "第 \{i + 1} 个色块写的是 \{c}，只能是 U R F D L B"
+    BadLetter(i, c) =>
+      "第 \{i + 1} 个色块写的是 \{c}，只能是 U R F D L B"
     BadCount(f, n) => "\{names[f.index()]}色有 \{n} 块，应该是 9 块"
     SameCentre(_) => "有两个中心块颜色一样"
-    NoSuchCorner(p) => "\{p} 位置的角块，这三种颜色不可能碰在一起"
+    NoSuchCorner(p) =>
+      "\{p} 位置的角块，这三种颜色不可能碰在一起"
     DuplicateCorner(p) => "\{p} 位置的角块在别处已经有一个了"
-    NoSuchEdge(p) => "\{p} 位置的棱块，这两种颜色不可能碰在一起"
+    NoSuchEdge(p) =>
+      "\{p} 位置的棱块，这两种颜色不可能碰在一起"
     DuplicateEdge(p) => "\{p} 位置的棱块在别处已经有一个了"
     TwistedCorner => "有一个角块被拧过，光靠转动还原不了"
     FlippedEdge => "有一条棱块被翻过，光靠转动还原不了"
@@ -85,15 +88,13 @@ pub fn follow(cube : String, alg : String, chinese : Bool) -> String {
 /// `{ "solved": … }`, or the error if there is no such cube.
 #export_name("check")
 pub fn check(cube : String, chinese : Bool) -> String {
-  answer(() => {
-    { "solved": cube_of(cube, chinese).is_solved() }
-  })
+  answer(() => { "solved": cube_of(cube, chinese).is_solved() })
 }
 
 ///|
 /// A short solution: `{ "alg": "…", "turns": 19, "sheet": "<svg …>" }`.
 #export_name("solve")
-pub fn solve(cube : String, columns : Int, chinese : Bool) -> String {
+pub fn solve(cube : String, columns : Int32, chinese : Bool) -> String {
   answer(() => {
     let cube = cube_of(cube, chinese)
     let moves = get_solver().solve(cube)
@@ -118,10 +119,12 @@ pub fn teach(cube : String, chinese : Bool) -> String {
     let lessons = @teach.lessons(cube_of(cube, chinese), first=U)
     let list : Array[Json] = [
       for lesson in lessons => {
-        "stage": lesson.stage.title(language~),
-        "setup": lesson.setup.to_string(),
-        "alg": lesson.alg.to_string(),
-        "text": lesson.explain(language~, name=f => names[f.index()]),
+        {
+          "stage": lesson.stage.title(language~),
+          "setup": lesson.setup.to_string(),
+          "alg": lesson.alg.to_string(),
+          "text": lesson.explain(language~, name=f => names[f.index()]),
+        }
       }
     ]
     {
@@ -171,12 +174,14 @@ pub fn film(cube : String, alg : String, chinese : Bool) -> String {
 /// Where the 54 stickers are, see `@mooncube.sticker_position`.
 #export_name("places")
 pub fn places() -> String {
-  Json::array([
-    for i in 0..<54 => {
-      let (x, y, z) = @mooncube.sticker_position(i)
-      ([x, y, z] : Json)
-    }
-  ]).stringify()
+  Json::array(
+    [
+      for i in 0..<54 => {
+        let (x, y, z) = @mooncube.sticker_position(i)
+        ([x, y, z] : Json)
+      }
+    ],
+  ).stringify()
 }
 
 ///|
@@ -194,7 +199,8 @@ pub fn picture(state : String, turn : String, size : Double) -> String {
     })
     match @notation.parse(turn).expand() {
       [] => @draw.solid(cube, size~, palette={ ..palette, colors, })
-      [turn, ..] => @draw.solid(cube, size~, palette={ ..palette, colors, }, turn~)
+      [turn, ..] =>
+        @draw.solid(cube, size~, palette={ ..palette, colors, }, turn~)
     }
   } catch {
     _ => ""
@@ -213,8 +219,8 @@ fn seen(cube : @mooncube.Cube, hold : @notation.Hold) -> String {
 
 ///|
 /// Axis, layers and direction of one clockwise quarter turn.
-fn motion(grip : @notation.Grip) -> (Int, Array[Int], Int) {
-  fn axis(f : @mooncube.Face) -> (Int, Int) {
+fn motion(grip : @notation.Grip) -> (Int32, Array[Int32], Int32) {
+  fn axis(f : @mooncube.Face) -> (Int32, Int32) {
     match f {
       R => (0, 1)
       L => (0, -1)
@@ -247,14 +253,12 @@ fn motion(grip : @notation.Grip) -> (Int, Array[Int], Int) {
 /// Reads a cube from 162 numbers, red, green and blue of each sticker:
 /// `{ "cube": "…", "confidence": 0.7 }`.
 #export_name("read")
-pub fn read(numbers : FixedArray[Int]) -> String {
+pub fn read(numbers : FixedArray[Int32]) -> String {
   answer(() => {
     let colors = [
-      for i in 0..<(numbers.length() / 3) => (
-        numbers[i * 3],
-        numbers[i * 3 + 1],
-        numbers[i * 3 + 2],
-      )
+      for i in 0..<(numbers.length() / 3) => {
+        (numbers[i * 3], numbers[i * 3 + 1], numbers[i * 3 + 2])
+      }
     ]
     let found = @scan.read(colors)
     { "cube": found.cube.to_facelets(), "confidence": found.confidence }

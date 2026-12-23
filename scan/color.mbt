@@ -22,8 +22,8 @@ priv struct Light {
 
 ///|
 /// From an sRGB colour with parts from 0 to 255.
-fn Light::from_rgb(rgb : (Int, Int, Int)) -> Light {
-  fn part(v : Int) -> Double {
+fn Light::from_rgb(rgb : (Int32, Int32, Int32)) -> Light {
+  fn part(v : Int32) -> Double {
     let x = @cmp.maximum(0, @cmp.minimum(255, v)).to_double() / 255
     if x <= 0.04045 {
       x / 12.92
@@ -32,12 +32,12 @@ fn Light::from_rgb(rgb : (Int, Int, Int)) -> Light {
     }
   }
 
-  { r: part(rgb.0), g: part(rgb.1), b: part(rgb.2) }
+  { r: part(rgb.0), g: part(rgb.1), b: part(rgb.2), }
 }
 
 ///|
 fn Light::times(self : Light, k : Double) -> Light {
-  { r: self.r * k, g: self.g * k, b: self.b * k }
+  { r: self.r * k, g: self.g * k, b: self.b * k, }
 }
 
 ///|
@@ -55,11 +55,11 @@ fn Light::tone(self : Light) -> Tone {
     }
   }
 
-  let { r, g, b } = self
+  let { r, g, b, } = self
   let x = f((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.9505)
   let y = f(0.2126 * r + 0.7152 * g + 0.0722 * b)
   let z = f((0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.089)
-  { l: (116 * y - 16) * lightness_weight, a: 500 * (x - y), b: 200 * (y - z) }
+  { l: (116 * y - 16) * lightness_weight, a: 500 * (x - y), b: 200 * (y - z), }
 }
 
 ///|

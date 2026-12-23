@@ -3,13 +3,13 @@
 /// Places are named after the faces they touch, such as `URF` or `BL`.
 pub(all) suberror CubeError {
   /// A facelet string needs exactly 54 letters; this is how many there were.
-  BadLength(Int)
+  BadLength(Int32)
   /// The letter at this position is not one of `U R F D L B`.
-  BadLetter(Int, Char)
+  BadLetter(Int32, Char)
   /// Some colour does not appear nine times.
-  BadCount(Face, Int)
+  BadCount(Face, Int32)
   /// Two centres have the same colour; the position of the second one.
-  SameCentre(Int)
+  SameCentre(Int32)
   /// No real corner has the three colours seen in this place.
   NoSuchCorner(String)
   /// The corner in this place is also somewhere else.
@@ -45,7 +45,7 @@ pub impl Show for CubeError with fn output(self, logger) {
 }
 
 ///|
-let corner_facelets : FixedArray[FixedArray[Int]] = [
+let corner_facelets : FixedArray[FixedArray[Int32]] = [
   [8, 9, 20],
   [6, 18, 38],
   [0, 36, 47],
@@ -57,7 +57,7 @@ let corner_facelets : FixedArray[FixedArray[Int]] = [
 ]
 
 ///|
-let edge_facelets : FixedArray[FixedArray[Int]] = [
+let edge_facelets : FixedArray[FixedArray[Int32]] = [
   [5, 10],
   [7, 19],
   [3, 37],
@@ -74,7 +74,7 @@ let edge_facelets : FixedArray[FixedArray[Int]] = [
 
 ///|
 /// The face to which sticker `k` of a piece belongs when it is home.
-fn home_face(facelets : FixedArray[Int], k : Int) -> Int {
+fn home_face(facelets : FixedArray[Int32], k : Int32) -> Int32 {
   facelets[k] / 9
 }
 
@@ -123,7 +123,7 @@ pub impl Show for Cube with fn output(self, logger) {
 /// `U R F D L B` work, whichever way the cube was held while scanning.
 /// White space is ignored.
 pub fn Cube::from_facelets(text : StringView) -> Cube raise CubeError {
-  let seen : Array[Int] = []
+  let seen : Array[Int32] = []
   for c in text {
     if c is (' ' | '\n' | '\r' | '\t') {
       continue
@@ -168,7 +168,7 @@ pub fn Cube::from_facelets(text : StringView) -> Cube raise CubeError {
 
 ///|
 /// Finds the pieces from 54 face indices whose centres are already in order.
-fn read_pieces(s : FixedArray[Int]) -> Cube raise CubeError {
+fn read_pieces(s : FixedArray[Int32]) -> Cube raise CubeError {
   let out = Cube::solved()
   let used = FixedArray::make(8, false)
   for i in 0..<8 {

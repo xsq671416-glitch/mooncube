@@ -27,22 +27,13 @@ test "what is written comes back" {
 
 ///|
 test "mistakes are pointed at" {
-  inspect(
-    message("R U Q"),
-    content="character 5: 'Q' is not cube notation",
-  )
-  inspect(
-    message("(R U"),
-    content="character 1: this bracket is never closed",
-  )
+  inspect(message("R U Q"), content="character 5: 'Q' is not cube notation")
+  inspect(message("(R U"), content="character 1: this bracket is never closed")
   inspect(
     message("F [R U]"),
     content="character 3: write [A, B] or [A: B] inside square brackets",
   )
-  inspect(
-    message("R ) U"),
-    content="character 3: ')' is not cube notation",
-  )
+  inspect(message("R ) U"), content="character 3: ')' is not cube notation")
 }
 
 ///|

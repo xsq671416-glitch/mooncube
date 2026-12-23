@@ -11,23 +11,23 @@
 // All of them are 0 for the solved cube.
 
 ///|
-let n_twist : Int = 2187
+let n_twist : Int32 = 2187
 
 ///|
-let n_flip : Int = 2048
+let n_flip : Int32 = 2048
 
 ///|
-let n_slice : Int = 495
+let n_slice : Int32 = 495
 
 ///|
-let n_perm8 : Int = 40320
+let n_perm8 : Int32 = 40320
 
 ///|
-let n_perm4 : Int = 24
+let n_perm4 : Int32 = 24
 
 ///|
 /// Binomial coefficient, for the slice coordinate.
-fn choose(n : Int, k : Int) -> Int {
+fn choose(n : Int32, k : Int32) -> Int32 {
   if k > n {
     return 0
   }
@@ -40,7 +40,7 @@ fn choose(n : Int, k : Int) -> Int {
 
 ///|
 /// Number of a permutation of `0..<n` in dictionary order.
-fn rank(p : FixedArray[Int]) -> Int {
+fn rank(p : FixedArray[Int32]) -> Int32 {
   let n = p.length()
   let mut r = 0
   for i in 0..<n {
@@ -57,7 +57,7 @@ fn rank(p : FixedArray[Int]) -> Int {
 
 ///|
 /// The permutation with the given number, written into `p`.
-fn unrank(r : Int, p : FixedArray[Int]) -> Unit {
+fn unrank(r : Int32, p : FixedArray[Int32]) -> Unit {
   let n = p.length()
   let mut r = r
   p[n - 1] = 0
@@ -74,7 +74,7 @@ fn unrank(r : Int, p : FixedArray[Int]) -> Unit {
 }
 
 ///|
-fn twist_of(twists : FixedArray[Int]) -> Int {
+fn twist_of(twists : FixedArray[Int32]) -> Int32 {
   for i in 0..<7; r = 0 {
     continue r * 3 + twists[i]
   } nobreak {
@@ -83,7 +83,7 @@ fn twist_of(twists : FixedArray[Int]) -> Int {
 }
 
 ///|
-fn set_twist(r : Int, twists : FixedArray[Int]) -> Unit {
+fn set_twist(r : Int32, twists : FixedArray[Int32]) -> Unit {
   let mut r = r
   let mut sum = 0
   for i = 6; i >= 0; i = i - 1 {
@@ -95,7 +95,7 @@ fn set_twist(r : Int, twists : FixedArray[Int]) -> Unit {
 }
 
 ///|
-fn flip_of(flips : FixedArray[Int]) -> Int {
+fn flip_of(flips : FixedArray[Int32]) -> Int32 {
   for i in 0..<11; r = 0 {
     continue r * 2 + flips[i]
   } nobreak {
@@ -104,7 +104,7 @@ fn flip_of(flips : FixedArray[Int]) -> Int {
 }
 
 ///|
-fn set_flip(r : Int, flips : FixedArray[Int]) -> Unit {
+fn set_flip(r : Int32, flips : FixedArray[Int32]) -> Unit {
   let mut r = r
   let mut sum = 0
   for i = 10; i >= 0; i = i - 1 {
@@ -117,7 +117,7 @@ fn set_flip(r : Int, flips : FixedArray[Int]) -> Unit {
 
 ///|
 /// Numbers the four places that hold a middle layer edge (8..11).
-fn slice_of(edges : FixedArray[Int]) -> Int {
+fn slice_of(edges : FixedArray[Int32]) -> Int32 {
   let mut r = 0
   let mut found = 0
   for i = 11; i >= 0; i = i - 1 {
@@ -131,7 +131,7 @@ fn slice_of(edges : FixedArray[Int]) -> Int {
 
 ///|
 /// Some arrangement of edges with this slice coordinate.
-fn set_slice(r : Int, edges : FixedArray[Int]) -> Unit {
+fn set_slice(r : Int32, edges : FixedArray[Int32]) -> Unit {
   let mut r = r
   let mut left = 4
   let mut other = 0

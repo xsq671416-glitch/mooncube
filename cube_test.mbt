@@ -27,7 +27,7 @@ fn seq(text : String) -> Array[@mooncube.Move] {
 }
 
 ///|
-fn order(text : String) -> Int {
+fn order(text : String) -> Int32 {
   let m = seq(text)
   let mut c = @mooncube.Cube::solved().apply(m)
   let mut n = 1
