@@ -1,0 +1,18 @@
+import {
+  "xsq671416-glitch/mooncube",
+  "xsq671416-glitch/mooncube/draw",
+  "xsq671416-glitch/mooncube/notation",
+  "xsq671416-glitch/mooncube/scan",
+  "xsq671416-glitch/mooncube/solver",
+  "xsq671416-glitch/mooncube/teach",
+  "moonbitlang/core/random",
+}
+
+options(
+  link: {
+    "js": {
+      "exports": [ "scramble", "follow", "check", "solve", "teach", "picture", "read" ],
+      "format": "esm",
+    },
+  },
+)

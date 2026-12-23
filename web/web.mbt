@@ -1,0 +1,174 @@
+// What a web page needs, as functions that take and return plain text, so that
+// JavaScript can call them. Answers are JSON. A cube is always the string of
+// its 54 stickers.
+
+///|
+/// The tables take a moment, so they are made when they are needed first.
+let solver : Ref[@solver.Solver?] = Ref(None)
+
+///|
+fn get_solver() -> @solver.Solver {
+  match solver.val {
+    Some(s) => s
+    None => {
+      let s = @solver.Solver::new()
+      solver.val = Some(s)
+      s
+    }
+  }
+}
+
+///|
+/// `{ "alg": "R U2 …", "cube": "…" }` for a random position.
+pub fn scramble() -> String {
+  let alg = @notation.Alg::from_moves(get_solver().scramble(@random.Rand()))
+  let cube = alg.apply(@mooncube.Cube::solved())
+  ({ "alg": alg.to_string(), "cube": cube.to_facelets() } : Json).stringify()
+}
+
+///|
+/// A mistake, already in the language of the page.
+priv suberror Problem {
+  Problem(String)
+}
+
+///|
+/// Runs `work` and turns a mistake into `{ "error": "…" }`.
+fn answer(work : () -> Json raise) -> String {
+  let json : Json = work() catch {
+    Problem(text) => { "error": text }
+    e => { "error": e.to_string() }
+  }
+  json.stringify()
+}
+
+///|
+fn cube_of(text : String, chinese : Bool) -> @mooncube.Cube raise Problem {
+  @mooncube.Cube::from_facelets(text) catch {
+    e => raise Problem(problem(e, chinese))
+  }
+}
+
+///|
+fn problem(e : @mooncube.CubeError, chinese : Bool) -> String {
+  if !chinese {
+    return e.to_string()
+  }
+  let names = @draw.Palette::new().chinese
+  match e {
+    BadLength(n) => "要 54 个色块，现在有 \{n} 个"
+    BadLetter(i, c) => "第 \{i + 1} 个色块写的是 \{c}，只能是 U R F D L B"
+    BadCount(f, n) => "\{names[f.index()]}色有 \{n} 块，应该是 9 块"
+    SameCentre(_) => "有两个中心块颜色一样"
+    NoSuchCorner(p) => "\{p} 位置的角块，这三种颜色不可能碰在一起"
+    DuplicateCorner(p) => "\{p} 位置的角块在别处已经有一个了"
+    NoSuchEdge(p) => "\{p} 位置的棱块，这两种颜色不可能碰在一起"
+    DuplicateEdge(p) => "\{p} 位置的棱块在别处已经有一个了"
+    TwistedCorner => "有一个角块被拧过，光靠转动还原不了"
+    FlippedEdge => "有一条棱块被翻过，光靠转动还原不了"
+    SwappedPieces => "有两块被装反了，光靠转动还原不了"
+  }
+}
+
+///|
+/// Does an algorithm on a cube: `{ "cube": "…" }`.
+pub fn follow(cube : String, alg : String, chinese : Bool) -> String {
+  answer(() => {
+    let cube = cube_of(cube, chinese)
+    { "cube": @notation.parse(alg).apply(cube).to_facelets() }
+  })
+}
+
+///|
+/// `{ "solved": … }`, or the error if there is no such cube.
+pub fn check(cube : String, chinese : Bool) -> String {
+  answer(() => {
+    { "solved": cube_of(cube, chinese).is_solved() }
+  })
+}
+
+///|
+/// A short solution: `{ "alg": "…", "turns": 19, "sheet": "<svg …>" }`.
+pub fn solve(cube : String, columns : Int, chinese : Bool) -> String {
+  answer(() => {
+    let cube = cube_of(cube, chinese)
+    let moves = get_solver().solve(cube)
+    let alg = @notation.Alg::from_moves(moves)
+    {
+      "alg": alg.to_string(),
+      "turns": moves.length(),
+      "sheet": @draw.sheet(cube, alg, columns~),
+    }
+  })
+}
+
+///|
+/// The lessons of the layer-by-layer method, each with its stage, its turns,
+/// an explanation and a sheet of pictures.
+pub fn teach(cube : String, columns : Int, chinese : Bool) -> String {
+  answer(() => {
+    let mut cube = cube_of(cube, chinese)
+    let palette = @draw.Palette::new()
+    let names = if chinese { palette.chinese } else { palette.english }
+    let language : @teach.Language = if chinese { Chinese } else { English }
+    let lessons = @teach.lessons(cube, first=U)
+    let turns = @teach.whole_solution(lessons).length()
+    let mut hold = @notation.Hold::new()
+    let list : Array[Json] = []
+    for lesson in lessons {
+      list.push({
+        "stage": lesson.stage.title(language~),
+        "setup": lesson.setup.to_string(),
+        "alg": lesson.alg.to_string(),
+        "text": lesson.explain(language~, name=f => names[f.index()]),
+        "sheet": @draw.sheet(cube, lesson.whole(), columns~, hold~),
+      })
+      for t in lesson.whole().expand() {
+        let (moves, next) = hold.follow(t)
+        cube = cube.apply(moves)
+        hold = next
+      }
+    }
+    { "turns": turns, "lessons": Json::array(list) }
+  })
+}
+
+///|
+/// The solid picture of a cube after the first `step` turns of `alg`, with an
+/// arrow for the turn that comes next. Empty if there is no such cube.
+pub fn picture(cube : String, alg : String, step : Int, size : Double) -> String {
+  try {
+    let mut cube = @mooncube.Cube::from_facelets(cube)
+    let mut hold = @notation.Hold::new()
+    let turns = @notation.parse(alg).expand()
+    for t in turns[:step] {
+      let (moves, next) = hold.follow(t)
+      cube = cube.apply(moves)
+      hold = next
+    }
+    if step < turns.length() {
+      @draw.solid(cube, size~, hold~, turn=turns[step])
+    } else {
+      @draw.solid(cube, size~, hold~)
+    }
+  } catch {
+    _ => ""
+  }
+}
+
+///|
+/// Reads a cube from 162 numbers, red, green and blue of each sticker:
+/// `{ "cube": "…", "confidence": 0.7 }`.
+pub fn read(numbers : FixedArray[Int]) -> String {
+  answer(() => {
+    let colors = [
+      for i in 0..<(numbers.length() / 3) => (
+        numbers[i * 3],
+        numbers[i * 3 + 1],
+        numbers[i * 3 + 2],
+      )
+    ]
+    let found = @scan.read(colors)
+    { "cube": found.cube.to_facelets(), "confidence": found.confidence }
+  })
+}
