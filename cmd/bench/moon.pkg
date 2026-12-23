@@ -1,0 +1,9 @@
+import {
+  "xsq671416-glitch/mooncube/solver",
+  "moonbitlang/core/random",
+  "moonbitlang/core/env",
+}
+
+options(
+  "is-main": true,
+)
