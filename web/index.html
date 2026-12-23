@@ -27,9 +27,8 @@ button:disabled{opacity:.35;cursor:default}
 .stage{position:relative;width:min(100%,58vh,520px);aspect-ratio:1;margin:0 auto}
 .stage::before{content:"";position:absolute;left:18%;right:14%;bottom:3%;height:15%;border-radius:50%;background:radial-gradient(closest-side,#0006,#0000)}
 .stage canvas,.stage svg{position:absolute;inset:0;width:100%;height:100%}
-#cube{touch-action:pan-y;cursor:grab}
-#cube:active{cursor:grabbing}
-#over{pointer-events:none}
+#handle{position:absolute;inset:7%;border-radius:50%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+#handle:active{cursor:grabbing}
 #front{position:absolute;right:0;top:0;background:var(--on);color:var(--field);border-color:var(--on)}
 .steps{display:grid;justify-items:center;gap:10px}
 .steps .row{justify-content:center}
@@ -40,7 +39,7 @@ button:disabled{opacity:.35;cursor:default}
 <main class="split">
   <section class="field"><div class="stick">
     <div><h1 data-t="title"></h1><p data-t="lead" style="margin-top:4px"></p></div>
-    <div class="stage" id="stage"><canvas id="cube" aria-hidden="true"></canvas><canvas id="over" aria-hidden="true"></canvas><button id="front" type="button" data-t="front" hidden></button></div>
+    <div class="stage" id="stage"><canvas id="cube" aria-hidden="true"></canvas><canvas id="over" aria-hidden="true"></canvas><div id="handle"></div><button id="front" type="button" data-t="front" hidden></button></div>
     <div class="steps" id="steps">
       <p id="count" role="status"></p>
       <div class="row"><button id="prev" type="button" data-t="prev"></button><button id="next" type="button" class="go" data-t="next"></button><button id="play" type="button"></button></div>
@@ -106,7 +105,7 @@ let lang = saved.lang || (navigator.language.startsWith('zh') ? 'zh' : 'en'), cu
 let pot = 'U', film = null, at = 0, busy = null, playing = 0, lessons = [], job = 0
 const t = () => words[lang], chinese = () => lang === 'zh'
 
-const view = cube3d($('cube'), $('over'), JSON.parse(cubes.places()), color) || (() => {
+const view = cube3d($('cube'), $('over'), $('handle'), JSON.parse(cubes.places()), color) || (() => {
   // no WebGL here: still pictures instead
   const box = document.createElement('div'); $('stage').prepend(box)
   return { show(state, next) { box.innerHTML = cubes.picture(state, next ? next.name : '', 100) }, turn(_, done) { done() }, reset() {} }

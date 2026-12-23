@@ -112,6 +112,16 @@ moon run cmd/mooncube -- check UUUUUUUUURRRRRRRRRFFFFFFFFFDDDDDDDDDLLLLLLLLLBBBB
 - 不管中心块的朝向（带图案的魔方才需要）。
 - `scan` 从颜色开始，在照片里找出色块的位置要由程序自己做。
 
+## 可以点着玩的页面
+
+`web/` 里有给 JavaScript 用的函数，和一个会转动的 3D 魔方页面：
+
+```sh
+moon build --target js --release
+cp _build/js/release/build/web/web.js web/
+python3 -m http.server -d web
+```
+
 ## 开发
 
 ```sh
@@ -119,7 +129,7 @@ moon check --target all
 moon test
 ```
 
-代码和测试是在 AI 助手（Claude）的帮助下写的。
+大部分代码和测试由 AI 助手（Claude）在作者的指导下编写，每次改动都会自动跑上面这些检查。
 
 ## 许可证
 

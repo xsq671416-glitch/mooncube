@@ -194,6 +194,16 @@ program behind these numbers is in `cmd/bench`.
 - `scan` starts from measured colours. Finding the stickers in a photo is left
   to the app.
 
+## A page to play with
+
+`web/` holds functions for JavaScript and a page with a turning 3D cube:
+
+```sh
+moon build --target js --release
+cp _build/js/release/build/web/web.js web/
+python3 -m http.server -d web
+```
+
 ## Development
 
 ```sh
@@ -201,7 +211,8 @@ moon check --target all
 moon test
 ```
 
-An AI assistant (Claude) helped to write the code and the tests.
+Most of the code and the tests were written by an AI assistant (Claude), under
+the direction of the author. The checks above run on every change.
 
 ## License
 

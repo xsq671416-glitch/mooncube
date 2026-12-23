@@ -50,6 +50,21 @@ jobs:
           moon run --target js cmd/mooncube -- solve "R U2 F' L D B2"
           moon run --target js cmd/mooncube -- teach --zh "R U2 F' L D B2"
 
+      - name: Build the page
+        if: runner.os == 'Linux'
+        run: |
+          moon build --target js --release
+          find _build -name web.js
+          cp _build/js/release/build/web/web.js web/
+          node --input-type=module -e "
+            import * as cubes from './web/web.js'
+            const { cube } = JSON.parse(cubes.scramble())
+            const { turns, alg } = JSON.parse(cubes.solve(cube, 6, false))
+            const film = JSON.parse(cubes.film(cube, alg, false))
+            if (film.turns.length !== turns || !JSON.parse(cubes.check(film.states.at(-1), false)).solved) throw new Error('not solved')
+            console.log(alg, turns)
+          "
+
   style:
     runs-on: ubuntu-latest
     steps:

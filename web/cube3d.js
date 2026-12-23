@@ -61,9 +61,10 @@ function littleCube() {
   return new Float32Array(points)
 }
 
-/// `places` are the positions of the 54 stickers. Returns nothing if the
-/// browser has no WebGL.
-export function cube3d(canvas, over, places, paints) {
+/// `places` are the positions of the 54 stickers and `handle` is the element
+/// that is dragged to turn the cube over. Returns nothing if the browser has no
+/// WebGL.
+export function cube3d(canvas, over, handle, places, paints) {
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: true })
   if (!gl) return null
   const program = gl.createProgram()
@@ -133,13 +134,15 @@ export function cube3d(canvas, over, places, paints) {
 
   // look at the cube from another side by dragging it
   let grip = null
-  canvas.addEventListener('pointerdown', e => { grip = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId) })
-  canvas.addEventListener('pointermove', e => {
+  handle.addEventListener('pointerdown', e => { grip = [e.clientX, e.clientY]; handle.setPointerCapture(e.pointerId) })
+  handle.addEventListener('pointermove', e => {
     if (!grip) return
     view.yaw += (e.clientX - grip[0]) * .011; view.pitch = Math.max(-1.35, Math.min(1.35, view.pitch + (e.clientY - grip[1]) * .011))
     grip = [e.clientX, e.clientY]; onView(true); redraw()
   })
-  for (const end of ['pointerup', 'pointercancel']) canvas.addEventListener(end, () => { grip = null })
+  for (const end of ['pointerup', 'pointercancel']) handle.addEventListener(end, () => { grip = null })
+  // a finger on the cube turns the cube and never scrolls the page
+  handle.addEventListener('touchmove', e => e.preventDefault(), { passive: false })
   new ResizeObserver(redraw).observe(canvas)
   const calm = matchMedia('(prefers-reduced-motion:reduce)')
 
