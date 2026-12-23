@@ -8,11 +8,8 @@ import {
   "moonbitlang/core/random",
 }
 
+pkgtype(kind: "foreign_library")
+
 options(
-  link: {
-    "js": {
-      "exports": [ "scramble", "follow", "check", "solve", "teach", "picture", "read" ],
-      "format": "esm",
-    },
-  },
+  link: { "js": { "format": "esm" } },
 )

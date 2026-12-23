@@ -5,5 +5,6 @@ import {
 
 import {
   "xsq671416-glitch/mooncube/solver",
+  "moonbitlang/core/cmp",
   "moonbitlang/core/random",
 } for "test"

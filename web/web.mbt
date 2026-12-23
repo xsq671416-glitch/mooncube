@@ -20,6 +20,7 @@ fn get_solver() -> @solver.Solver {
 
 ///|
 /// `{ "alg": "R U2 …", "cube": "…" }` for a random position.
+#export_name("scramble")
 pub fn scramble() -> String {
   let alg = @notation.Alg::from_moves(get_solver().scramble(@random.Rand()))
   let cube = alg.apply(@mooncube.Cube::solved())
@@ -72,6 +73,7 @@ fn problem(e : @mooncube.CubeError, chinese : Bool) -> String {
 
 ///|
 /// Does an algorithm on a cube: `{ "cube": "…" }`.
+#export_name("follow")
 pub fn follow(cube : String, alg : String, chinese : Bool) -> String {
   answer(() => {
     let cube = cube_of(cube, chinese)
@@ -81,6 +83,7 @@ pub fn follow(cube : String, alg : String, chinese : Bool) -> String {
 
 ///|
 /// `{ "solved": … }`, or the error if there is no such cube.
+#export_name("check")
 pub fn check(cube : String, chinese : Bool) -> String {
   answer(() => {
     { "solved": cube_of(cube, chinese).is_solved() }
@@ -89,6 +92,7 @@ pub fn check(cube : String, chinese : Bool) -> String {
 
 ///|
 /// A short solution: `{ "alg": "…", "turns": 19, "sheet": "<svg …>" }`.
+#export_name("solve")
 pub fn solve(cube : String, columns : Int, chinese : Bool) -> String {
   answer(() => {
     let cube = cube_of(cube, chinese)
@@ -103,53 +107,94 @@ pub fn solve(cube : String, columns : Int, chinese : Bool) -> String {
 }
 
 ///|
-/// The lessons of the layer-by-layer method, each with its stage, its turns,
-/// an explanation and a sheet of pictures.
-pub fn teach(cube : String, columns : Int, chinese : Bool) -> String {
+/// The lessons of the layer-by-layer method, each with its stage, its turns
+/// and an explanation.
+#export_name("teach")
+pub fn teach(cube : String, chinese : Bool) -> String {
   answer(() => {
-    let mut cube = cube_of(cube, chinese)
     let palette = @draw.Palette::new()
     let names = if chinese { palette.chinese } else { palette.english }
     let language : @teach.Language = if chinese { Chinese } else { English }
-    let lessons = @teach.lessons(cube, first=U)
-    let turns = @teach.whole_solution(lessons).length()
-    let mut hold = @notation.Hold::new()
-    let list : Array[Json] = []
-    for lesson in lessons {
-      list.push({
+    let lessons = @teach.lessons(cube_of(cube, chinese), first=U)
+    let list : Array[Json] = [
+      for lesson in lessons => {
         "stage": lesson.stage.title(language~),
         "setup": lesson.setup.to_string(),
         "alg": lesson.alg.to_string(),
         "text": lesson.explain(language~, name=f => names[f.index()]),
-        "sheet": @draw.sheet(cube, lesson.whole(), columns~, hold~),
-      })
-      for t in lesson.whole().expand() {
-        let (moves, next) = hold.follow(t)
-        cube = cube.apply(moves)
-        hold = next
       }
+    ]
+    {
+      "turns": @teach.whole_solution(lessons).length(),
+      "lessons": Json::array(list),
     }
-    { "turns": turns, "lessons": Json::array(list) }
   })
 }
 
 ///|
-/// The solid picture of a cube after the first `step` turns of `alg`, with an
-/// arrow for the turn that comes next. Empty if there is no such cube.
-pub fn picture(cube : String, alg : String, step : Int, size : Double) -> String {
-  try {
-    let mut cube = @mooncube.Cube::from_facelets(cube)
+/// Everything a moving picture needs. `states` holds the cube before the first
+/// turn and after each one, as it is seen: 54 letters that name the colours of
+/// the stickers. Each entry of `turns` tells which layers go round which axis:
+///
+/// - `axis`: 0 for left-right, 1 for down-up, 2 for back-front
+/// - `layers`: a list of -1, 0 and 1 along that axis
+/// - `quarters`: quarter turns, positive when they are anticlockwise for
+///   somebody who looks against the axis
+/// - `arrows`: pairs of sticker numbers, see `@draw.arrows`
+#export_name("film")
+pub fn film(cube : String, alg : String, chinese : Bool) -> String {
+  answer(() => {
+    let mut cube = cube_of(cube, chinese)
     let mut hold = @notation.Hold::new()
-    let turns = @notation.parse(alg).expand()
-    for t in turns[:step] {
+    let states : Array[Json] = [Json::string(seen(cube, hold))]
+    let turns : Array[Json] = []
+    for t in @notation.parse(alg).expand() {
       let (moves, next) = hold.follow(t)
       cube = cube.apply(moves)
       hold = next
+      states.push(Json::string(seen(cube, hold)))
+      let (axis, layers, direction) = motion(t.grip)
+      let quarters = if t.turns == 3 { -1 } else { t.turns }
+      turns.push({
+        "name": t.to_string(),
+        "axis": axis,
+        "layers": layers,
+        "quarters": quarters * direction,
+        "arrows": @draw.arrows(t).map(a => [a.0, a.1]),
+      })
     }
-    if step < turns.length() {
-      @draw.solid(cube, size~, hold~, turn=turns[step])
-    } else {
-      @draw.solid(cube, size~, hold~)
+    { "states": Json::array(states), "turns": Json::array(turns) }
+  })
+}
+
+///|
+/// Where the 54 stickers are, see `@mooncube.sticker_position`.
+#export_name("places")
+pub fn places() -> String {
+  Json::array([
+    for i in 0..<54 => {
+      let (x, y, z) = @mooncube.sticker_position(i)
+      ([x, y, z] : Json)
+    }
+  ]).stringify()
+}
+
+///|
+/// A still picture of a state of `film`, for browsers without WebGL. `turn` is
+/// the turn that comes next, or nothing.
+#export_name("picture")
+pub fn picture(state : String, turn : String, size : Double) -> String {
+  try {
+    // the centres name the colours, so the hold can be read from them
+    let cube = @mooncube.Cube::from_facelets(state)
+    let palette = @draw.Palette::new()
+    let colors = FixedArray::makei(6, i => {
+      let letter = state.unsafe_get(i * 9 + 4).unsafe_to_char()
+      palette.colors["URFDLB".find(letter.to_string()).unwrap()]
+    })
+    match @notation.parse(turn).expand() {
+      [] => @draw.solid(cube, size~, palette={ ..palette, colors, })
+      [turn, ..] => @draw.solid(cube, size~, palette={ ..palette, colors, }, turn~)
     }
   } catch {
     _ => ""
@@ -157,8 +202,51 @@ pub fn picture(cube : String, alg : String, step : Int, size : Double) -> String
 }
 
 ///|
+/// The colours of the stickers for somebody who holds the cube like this.
+fn seen(cube : @mooncube.Cube, hold : @notation.Hold) -> String {
+  let sb = StringBuilder()
+  for f in cube.under(hold.symmetry()).stickers() {
+    sb.write_char(hold.centre(f).letter())
+  }
+  sb.to_string()
+}
+
+///|
+/// Axis, layers and direction of one clockwise quarter turn.
+fn motion(grip : @notation.Grip) -> (Int, Array[Int], Int) {
+  fn axis(f : @mooncube.Face) -> (Int, Int) {
+    match f {
+      R => (0, 1)
+      L => (0, -1)
+      U => (1, 1)
+      D => (1, -1)
+      F => (2, 1)
+      B => (2, -1)
+    }
+  }
+
+  match grip {
+    Outer(f) => {
+      let (a, side) = axis(f)
+      (a, [side], -side)
+    }
+    Wide(f) => {
+      let (a, side) = axis(f)
+      (a, [side, 0], -side)
+    }
+    M => (0, [0], 1)
+    E => (1, [0], 1)
+    S => (2, [0], -1)
+    X => (0, [-1, 0, 1], -1)
+    Y => (1, [-1, 0, 1], -1)
+    Z => (2, [-1, 0, 1], -1)
+  }
+}
+
+///|
 /// Reads a cube from 162 numbers, red, green and blue of each sticker:
 /// `{ "cube": "…", "confidence": 0.7 }`.
+#export_name("read")
 pub fn read(numbers : FixedArray[Int]) -> String {
   answer(() => {
     let colors = [

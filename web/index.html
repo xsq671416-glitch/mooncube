@@ -9,9 +9,9 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
-h1{margin:0;font-size:clamp(28px,4.6vw,44px);line-height:1.15;letter-spacing:-.01em}
+h1{margin:0;font-size:clamp(26px,3.6vw,42px);line-height:1.15;letter-spacing:-.01em}
 p{margin:0}
-button{font:inherit;color:inherit;background:transparent;border:1.5px solid currentColor;border-radius:10px;min-height:44px;padding:0 16px;cursor:pointer}
+button{font:inherit;color:inherit;background:transparent;border:1.5px solid currentColor;border-radius:10px;min-height:44px;padding:0 16px;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid #2461c2;outline-offset:2px}
 button:disabled{opacity:.35;cursor:default}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -22,22 +22,29 @@ button:disabled{opacity:.35;cursor:default}
 <body>
 <style>
 .split{display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);min-height:100vh}
-.field{background:var(--field);color:var(--on);padding:28px clamp(16px,3vw,44px) 28px}
-.field .stick{position:sticky;top:28px;display:grid;gap:14px;justify-items:start}
-.view{width:100%}
-.view svg{display:block;width:min(100%,54vh,420px);height:auto;margin:0 auto}
-.steps{width:100%;display:grid;justify-items:center;gap:10px}
+.field{background:var(--field);color:var(--on);padding:28px clamp(16px,3vw,44px)}
+.stick{position:sticky;top:28px;display:grid;gap:8px}
+.stage{position:relative;width:min(100%,58vh,520px);aspect-ratio:1;margin:0 auto}
+.stage::before{content:"";position:absolute;left:18%;right:14%;bottom:3%;height:15%;border-radius:50%;background:radial-gradient(closest-side,#0006,#0000)}
+.stage canvas,.stage svg{position:absolute;inset:0;width:100%;height:100%}
+#cube{touch-action:pan-y;cursor:grab}
+#cube:active{cursor:grabbing}
+#over{pointer-events:none}
+#front{position:absolute;right:0;top:0;background:var(--on);color:var(--field);border-color:var(--on)}
+.steps{display:grid;justify-items:center;gap:10px}
 .steps .row{justify-content:center}
-.go{background:var(--on);color:var(--field);border-color:var(--on);min-width:108px;font-weight:600}
-@media(max-width:820px){.split{grid-template-columns:minmax(0,1fr)}.field{padding-block:20px}.field .stick{position:static}.view svg{width:min(78%,300px)}}
+.go{background:var(--on);color:var(--field);border-color:var(--on);min-width:112px;font-weight:600}
+.say{display:none}
+@media(max-width:820px){.split{grid-template-columns:minmax(0,1fr)}.field{padding-block:16px 20px}.stick{position:static}.stage{width:min(100%,46vh,360px)}.say{display:block;width:100%;min-height:9.6em;border-top:1.5px solid currentColor;padding-top:10px;margin-top:4px}}
 </style>
 <main class="split">
   <section class="field"><div class="stick">
-    <div><h1 data-t="title"></h1><p data-t="lead" style="margin-top:6px"></p></div>
-    <div class="view" id="view"></div>
+    <div><h1 data-t="title"></h1><p data-t="lead" style="margin-top:4px"></p></div>
+    <div class="stage" id="stage"><canvas id="cube" aria-hidden="true"></canvas><canvas id="over" aria-hidden="true"></canvas><button id="front" type="button" data-t="front" hidden></button></div>
     <div class="steps" id="steps">
       <p id="count" role="status"></p>
       <div class="row"><button id="prev" type="button" data-t="prev"></button><button id="next" type="button" class="go" data-t="next"></button><button id="play" type="button"></button></div>
+      <div class="say" id="say" hidden></div>
     </div>
   </div></section>
   <style>
@@ -47,7 +54,6 @@ button:disabled{opacity:.35;cursor:default}
   .tabs button[aria-selected=true]{color:var(--ink);font-weight:600;border-color:var(--field)}
   #lang{margin-left:auto}
   .paint{display:grid;gap:12px;margin-top:20px;max-width:430px}
-  .paint[hidden]{display:none}
   .net{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
   .side{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:3px;background:#1b1d22;border-radius:7px}
   .side button{min-height:0;padding:0;aspect-ratio:1;border:0;border-radius:3px}
@@ -57,15 +63,15 @@ button:disabled{opacity:.35;cursor:default}
   .pots button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
   .bad{color:var(--bad);font-weight:600}
   .soft{color:var(--soft)}
-  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
-  .chips button{border-color:var(--line);min-width:48px;padding:0 8px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+  .chips button{border-color:var(--line);min-width:46px;padding:0 8px}
   .chips button.done{color:var(--soft);background:light-dark(#f1f0e6,#24251c)}
-  .chips button[aria-pressed=true]{background:var(--field);color:var(--on);border-color:var(--field);font-weight:600}
+  .chips button[aria-current=step]{background:var(--field);color:var(--on);border-color:var(--field);font-weight:600}
+  .chips span{align-self:center;color:var(--soft)}
   h2{font-size:21px;line-height:1.3;margin:28px 0 4px}
-  .lesson{padding:12px 0 16px;border-bottom:1px solid var(--line)}
-  .lesson p{max-width:62ch;margin:4px 0 10px}
-  .turns{font-size:18px;font-weight:600}
-  .turns span{color:var(--soft);font-weight:400;font-size:16px}
+  .lesson{padding:12px 0 14px;border-bottom:1px solid var(--line);scroll-margin:80px}
+  .lesson p{max-width:62ch}
+  .lesson.now p{font-weight:600}
   .sheet{background:#fff;border-radius:10px;padding:8px}
   .sheet svg{display:block;height:auto;max-width:100%}
   summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:4px}
@@ -86,9 +92,10 @@ button:disabled{opacity:.35;cursor:default}
 </main>
 <script type="module">
 import * as cubes from './web.js'
+import { cube3d } from './cube3d.js'
 const words = {
-  zh: { title:'把打乱的魔方还原给你看', lead:'黑色箭头就是下一步要转的方向。', mix:'换一个打乱的', own:'涂成我的魔方', clear:'重新涂', paintHint:'先点一个颜色，再点下面的格子。每面中间那格是固定的：上白、前绿、右红。', quick:'约 20 步还原', teach:'新手一步步学', solved:'六面都已经是一种颜色了，先打乱它。', ready:'涂好了，可以还原。', turns:n=>`一共 ${n} 步，分成下面这些小步。每一步先看清现在的样子，再转。`, step:(i,n)=>i<n?`第 ${i+1} 步，共 ${n} 步`:`还原好了，用了 ${n} 步`, prev:'上一步', next:'下一步', play:'自动播放', stop:'停下', all:'把全部步骤画成一张图', working:'正在算…', setup:'先转到位：', lang:'EN' },
-  en: { title:'A mixed cube, solved in front of you', lead:'The black arrow shows the next turn.', mix:'Mix another one', own:'Copy my own cube', clear:'Start again', paintHint:'Pick a colour, then tap the squares. The middle of each side is fixed: white on top, green in front, red on the right.', quick:'Solve in about 20 turns', teach:'Learn step by step', solved:'Every side has one colour. Mix it first.', ready:'This cube can be solved.', turns:n=>`${n} turns in all, in small steps. Look at the cube first, then turn.`, step:(i,n)=>i<n?`Turn ${i+1} of ${n}`:`Solved in ${n} turns`, prev:'Back', next:'Next', play:'Play', stop:'Stop', all:'All turns in one picture', working:'Working it out…', setup:'Get ready: ', lang:'中文' },
+  zh: { title:'把打乱的魔方还原给你看', lead:'箭头是下一步要转的方向。按住魔方拖，可以看背面。', front:'转回正面', mix:'换一个打乱的', own:'涂成我的魔方', clear:'重新涂', paintHint:'先点一个颜色，再点下面的格子。每面中间那格是固定的：上白、前绿、右红。', quick:'约 20 步还原', teach:'新手一步步学', solved:'六面都已经是一种颜色了，先打乱它。', ready:'涂好了，可以还原。', turns:n=>`一共 ${n} 步，分成下面这些小步。点左边的“下一步”跟着转，或者点任何一格直接跳过去。`, step:(i,n)=>i<n?`第 ${i+1} 步，共 ${n} 步`:`还原好了，用了 ${n} 步`, prev:'上一步', next:'下一步', play:'自动播放', stop:'停下', all:'把全部步骤画成一张图', working:'正在算…', setup:'先转到位', then:'再做', lang:'EN' },
+  en: { title:'A mixed cube, solved in front of you', lead:'The arrow shows the next turn. Drag the cube to see its back.', front:'Front view', mix:'Mix another one', own:'Copy my own cube', clear:'Start again', paintHint:'Pick a colour, then tap the squares. The middle of each side is fixed: white on top, green in front, red on the right.', quick:'Solve in about 20 turns', teach:'Learn step by step', solved:'Every side has one colour. Mix it first.', ready:'This cube can be solved.', turns:n=>`${n} turns in all, in small steps. Follow with Next, or tap any turn to jump there.`, step:(i,n)=>i<n?`Turn ${i+1} of ${n}`:`Solved in ${n} turns`, prev:'Back', next:'Next', play:'Play', stop:'Stop', all:'All turns in one picture', working:'Working it out…', setup:'Get ready', then:'then', lang:'中文' },
 }
 const names = { zh:{U:'白',R:'红',F:'绿',D:'黄',L:'橙',B:'蓝'}, en:{U:'white',R:'red',F:'green',D:'yellow',L:'orange',B:'blue'} }
 const color = { U:'#f7f7f5', R:'#c8313a', F:'#1f9d55', D:'#f5cf2c', L:'#f08a24', B:'#2461c2' }
@@ -96,15 +103,23 @@ const $ = id => document.getElementById(id)
 const solved = [...'URFDLB'].map(c => c.repeat(9)).join('')
 let saved = {}; try { saved = JSON.parse(localStorage.getItem('mooncube')) || {} } catch {}
 let lang = saved.lang || (navigator.language.startsWith('zh') ? 'zh' : 'en'), cube = saved.cube || '', tab = saved.tab || 'quick'
-let pot = 'U', alg = '', step = 0, timer = 0, job = 0
+let pot = 'U', film = null, at = 0, busy = null, playing = 0, lessons = [], job = 0
 const t = () => words[lang], chinese = () => lang === 'zh'
+
+const view = cube3d($('cube'), $('over'), JSON.parse(cubes.places()), color) || (() => {
+  // no WebGL here: still pictures instead
+  const box = document.createElement('div'); $('stage').prepend(box)
+  return { show(state, next) { box.innerHTML = cubes.picture(state, next ? next.name : '', 100) }, turn(_, done) { done() }, reset() {} }
+})()
+view.onView = moved => { $('front').hidden = !moved }
+$('front').onclick = () => view.reset()
 
 for (const [face, place] of [['U','1/2'],['L','2/1'],['F','2/2'],['R','2/3'],['B','2/4'],['D','3/2']]) {
   const box = document.createElement('div'); box.className = 'side'; box.style.gridArea = place
   for (let i = 0; i < 9; i++) {
-    const at = 'URFDLB'.indexOf(face) * 9 + i, b = document.createElement('button')
-    b.type = 'button'; b.dataset.at = at; b.disabled = i === 4
-    b.onclick = () => { cube = cube.slice(0, at) + pot + cube.slice(at + 1); show() }
+    const n = 'URFDLB'.indexOf(face) * 9 + i, b = document.createElement('button')
+    b.type = 'button'; b.dataset.at = n; b.disabled = i === 4
+    b.onclick = () => { cube = cube.slice(0, n) + pot + cube.slice(n + 1); show() }
     box.append(b)
   }
   $('net').append(box)
@@ -118,56 +133,86 @@ for (const c of 'URFDLB') {
 function labels() {
   document.documentElement.lang = chinese() ? 'zh-CN' : 'en'
   document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t()[e.dataset.t] })
-  $('lang').textContent = t().lang; $('play').textContent = timer ? t().stop : t().play
+  $('lang').textContent = t().lang; $('play').textContent = playing ? t().stop : t().play
   document.querySelectorAll('[data-pot]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.pot === pot); b.setAttribute('aria-label', names[lang][b.dataset.pot]) })
   document.querySelectorAll('[data-at]').forEach(b => { b.style.background = color[cube[b.dataset.at]]; b.setAttribute('aria-label', names[lang][cube[b.dataset.at]]) })
   $('tabQuick').setAttribute('aria-selected', tab === 'quick'); $('tabTeach').setAttribute('aria-selected', tab === 'teach')
 }
 function show() {
-  stop(); labels(); alg = ''; step = 0
+  stop(); busy = film = null; lessons = []; labels()
   try { localStorage.setItem('mooncube', JSON.stringify({ lang, cube, tab })) } catch {}
   const state = JSON.parse(cubes.check(cube, chinese()))
   $('message').className = state.error ? 'bad' : ''
   $('message').textContent = state.error || (state.solved ? t().solved : t().ready)
-  if (!state.error) $('view').innerHTML = cubes.picture(cube, '', 0, 100)
-  $('steps').hidden = true
+  view.show(cube); $('steps').hidden = true; $('say').hidden = true
   $('result').innerHTML = `<p class="soft" style="margin-top:16px">${state.error || (state.solved ? t().solved : t().working)}</p>`
   if (state.error || state.solved) return
   const mine = ++job
-  setTimeout(() => { if (mine === job) (tab === 'quick' ? quick : lessons)() }, 30)
+  setTimeout(() => { if (mine === job) (tab === 'quick' ? quick : teach)() }, 30)
 }
-const columns = () => Math.max(3, Math.min(7, Math.floor($('result').clientWidth / 104)))
+/// One button for each turn; `from` is the number of the first one.
+function chips(box, turns, from) {
+  turns.forEach((x, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = x; b.dataset.step = from + i; b.onclick = () => { stop(); jump(from + i) }; box.append(b) })
+}
+function start(alg) {
+  film = JSON.parse(cubes.film(cube, alg, chinese())); $('steps').hidden = false; jump(0)
+}
 function quick() {
-  const r = JSON.parse(cubes.solve(cube, columns(), chinese())); alg = r.alg
-  $('result').innerHTML = `<div class="chips" id="chips"></div><details><summary>${t().all}</summary><div class="sheet">${r.sheet}</div></details>`
-  alg.split(' ').forEach((x, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = x; b.onclick = () => { stop(); step = i; draw() }; $('chips').append(b) })
-  $('steps').hidden = false; draw()
+  const columns = Math.max(3, Math.min(7, Math.floor($('result').clientWidth / 104)))
+  const r = JSON.parse(cubes.solve(cube, columns, chinese()))
+  $('result').innerHTML = `<div class="chips"></div><details><summary>${t().all}</summary><div class="sheet">${r.sheet}</div></details>`
+  chips($('result').firstChild, r.alg.split(' '), 0); start(r.alg)
 }
-function draw() {
-  const n = alg.split(' ').length
-  $('view').innerHTML = cubes.picture(cube, alg, step, 100); $('count').textContent = t().step(step, n)
-  ;[...$('chips').children].forEach((b, i) => { b.classList.toggle('done', i < step); b.setAttribute('aria-pressed', i === step) })
-  $('prev').disabled = step === 0; $('next').disabled = step === n
+function teach() {
+  const r = JSON.parse(cubes.teach(cube, chinese())), all = []; let stage = ''
+  $('result').innerHTML = '<p style="margin-top:16px"></p>'
+  lessons = r.lessons.map(l => {
+    if (l.stage !== stage) { stage = l.stage; const h = document.createElement('h2'); h.textContent = stage; $('result').append(h) }
+    const box = document.createElement('div'); box.className = 'lesson'
+    box.innerHTML = '<p></p><div class="chips"></div>'; box.firstChild.textContent = l.text
+    const row = box.lastChild, from = all.length, ready = l.setup ? l.setup.split(' ') : [], work = l.alg ? l.alg.split(' ') : []
+    const word = text => { const s = document.createElement('span'); s.textContent = text; row.append(s) }
+    if (ready.length) { word(t().setup); chips(row, ready, from); word(t().then) }
+    chips(row, work, from + ready.length); all.push(...ready, ...work); $('result').append(box)
+    return { ...l, box, from, to: all.length }
+  })
+  $('result').firstChild.textContent = t().turns(all.length)
+  $('say').hidden = false; start(all.join(' '))
 }
-function lessons() {
-  const r = JSON.parse(cubes.teach(cube, columns(), chinese())); let stage = '', out = `<p style="margin-top:16px">${t().turns(r.turns)}</p>`
-  for (const l of r.lessons) {
-    if (l.stage !== stage) { stage = l.stage; out += `<h2>${stage}</h2>` }
-    out += `<div class="lesson"><div class="turns">${l.setup ? `<span>${t().setup}</span>${l.setup} &nbsp; ` : ''}${l.alg}</div><p>${l.text}</p><div class="sheet">${l.sheet}</div></div>`
+function mark() {
+  const n = film.turns.length
+  $('count').textContent = t().step(at, n); $('prev').disabled = at === 0; $('next').disabled = at === n
+  document.querySelectorAll('[data-step]').forEach(b => { b.classList.toggle('done', +b.dataset.step < at); b.toggleAttribute('aria-current', false); if (+b.dataset.step === at) b.setAttribute('aria-current', 'step') })
+  const now = lessons.find(l => at >= l.from && at < l.to)
+  if (now && !now.box.classList.contains('now')) {
+    lessons.forEach(l => l.box.classList.toggle('now', l === now))
+    $('say').innerHTML = '<strong></strong><p></p>'; $('say').firstChild.textContent = now.stage; $('say').lastChild.textContent = now.text
+    if (at && matchMedia('(min-width:821px)').matches) now.box.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
   }
-  $('result').innerHTML = out
 }
-function move(by) { const n = alg.split(' ').length; step = Math.max(0, Math.min(n, step + by)); draw(); return step === n }
-function stop() { clearInterval(timer); timer = 0; $('play').textContent = t().play }
-$('prev').onclick = () => { stop(); move(-1) }
-$('next').onclick = () => { stop(); move(1) }
-$('play').onclick = () => { if (timer) return stop(); if ($('next').disabled) { step = 0; draw() } timer = setInterval(() => { if (move(1)) stop() }, 1100); $('play').textContent = t().stop }
+function jump(to) { busy = null; at = to; view.show(film.states[at], film.turns[at]); mark() }
+function go(by) {
+  const from = at, to = at + by
+  if (!film || to < 0 || to > film.turns.length) return stop()
+  const turn = film.turns[Math.min(from, to)], mine = busy = {}
+  view.show(film.states[from]); at = to; mark()
+  view.turn(by > 0 ? turn : { ...turn, quarters: -turn.quarters }, () => {
+    if (busy !== mine) return
+    busy = null; view.show(film.states[at], film.turns[at])
+    if (playing) { if (at < film.turns.length) playing = setTimeout(() => go(1), 240); else stop() }
+  })
+}
+function stop() { clearTimeout(playing); playing = 0; $('play').textContent = t().play }
+$('prev').onclick = () => { stop(); go(-1) }
+$('next').onclick = () => { stop(); go(1) }
+$('play').onclick = () => { if (playing) return stop(); if (at === film.turns.length) jump(0); playing = 1; $('play').textContent = t().stop; go(1) }
 $('mix').onclick = () => { cube = JSON.parse(cubes.scramble()).cube; show() }
 $('clear').onclick = () => { cube = solved; show() }
 $('own').onclick = () => { const p = $('paint'); p.hidden = !p.hidden; $('own').setAttribute('aria-expanded', !p.hidden) }
 $('tabQuick').onclick = () => { tab = 'quick'; show() }
 $('tabTeach').onclick = () => { tab = 'teach'; show() }
 $('lang').onclick = () => { lang = chinese() ? 'en' : 'zh'; show() }
+addEventListener('keydown', e => { if (e.target.closest('button') && e.key === 'Enter') return; if (e.key === 'ArrowRight') { stop(); go(1) } if (e.key === 'ArrowLeft') { stop(); go(-1) } })
 if (!/^[URFDLB]{54}$/.test(cube)) cube = JSON.parse(cubes.scramble()).cube
 show()
 </script>

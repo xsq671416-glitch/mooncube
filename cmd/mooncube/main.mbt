@@ -41,13 +41,13 @@ suberror Stop {
 
 ///|
 /// The cube may be given as stickers or as a scramble.
-fn read_cube(text : String) -> @mooncube.Cube raise {
+fn read_cube(text : String) -> @cube.Cube raise {
   let letters = [ for c in text if c is ('U' | 'R' | 'F' | 'D' | 'L' | 'B') => c ]
   let blank = [ for c in text if c is (' ' | '\n' | '\t') => c ]
   if letters.length() >= 48 && letters.length() + blank.length() == text.char_length() {
-    @mooncube.Cube::from_facelets(text)
+    @cube.Cube::from_facelets(text)
   } else {
-    @notation.parse(text).apply(@mooncube.Cube::solved())
+    @notation.parse(text).apply(@cube.Cube::solved())
   }
 }
 
@@ -59,7 +59,7 @@ fn number(text : String) -> Int raise {
 }
 
 ///|
-fn face(text : String) -> @mooncube.Face raise {
+fn face(text : String) -> @cube.Face raise {
   match text.to_upper() {
     "U" => U
     "R" => R
@@ -94,7 +94,7 @@ fn run(m : @argparse.Matches) -> Unit raise {
       }
     }
     "check" => {
-      let cube = @mooncube.Cube::from_facelets(value("stickers"))
+      let cube = @cube.Cube::from_facelets(value("stickers"))
       println(@draw.terminal(cube))
       println("This cube can be solved.")
     }

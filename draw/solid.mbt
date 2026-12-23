@@ -106,10 +106,10 @@ fn sub(
 }
 
 ///|
-/// Rows of stickers along which a turn moves things, each as the first and the
-/// last sticker. Turns round the front axis are shown on top, all others in
-/// front.
-fn rows(turn : @notation.Turn) -> Array[(Int, Int)] {
+/// Where to draw the arrows for a turn: for each layer that moves, the numbers
+/// of the first and the last sticker along the arrow. Turns round the front
+/// axis are shown on top, all others in front.
+pub fn arrows(turn : @notation.Turn) -> Array[(Int, Int)] {
   // front face: 18 19 20 / 21 22 23 / 24 25 26, top face: ... / 6 7 8
   let left = [(20, 18), (23, 21), (26, 24)]
   let up = [(26, 20), (25, 19), (24, 18)]
@@ -154,7 +154,7 @@ fn write_arrows(
   cy : Double,
   unit : Double,
 ) -> Unit {
-  for r in rows(turn) {
+  for r in arrows(turn) {
     let (ax, ay) = project(between(spot(r.0), spot(r.1), -0.05))
     let (bx, by) = project(between(spot(r.0), spot(r.1), 1.12))
     let (ax, ay) = (cx + ax * unit, cy + ay * unit)
