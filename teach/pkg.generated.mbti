@@ -15,6 +15,8 @@ pub fn next_lesson(@mooncube.Cube) -> Lesson?
 
 pub fn review(@mooncube.Cube, @notation.Alg) -> Review
 
+pub fn say(@notation.Turn, language? : Language) -> String
+
 pub fn whole_solution(ArrayView[Lesson]) -> @notation.Alg
 
 // Errors

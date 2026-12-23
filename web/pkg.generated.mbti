@@ -14,6 +14,8 @@ pub fn places() -> String
 
 pub fn read(FixedArray[Int32]) -> String
 
+pub fn review(String, String, Bool) -> String
+
 pub fn scramble() -> String
 
 pub fn solve(String, Int32, Bool) -> String

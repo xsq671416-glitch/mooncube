@@ -132,20 +132,75 @@ export function cube3d(canvas, over, handle, places, paints) {
   }
   const redraw = () => { frame ||= requestAnimationFrame(draw) }
 
-  // look at the cube from another side by dragging it
-  let grip = null
-  handle.addEventListener('pointerdown', e => { grip = [e.clientX, e.clientY]; handle.setPointerCapture(e.pointerId) })
-  handle.addEventListener('pointermove', e => {
-    if (!grip) return
-    view.yaw += (e.clientX - grip[0]) * .011; view.pitch = Math.max(-1.35, Math.min(1.35, view.pitch + (e.clientY - grip[1]) * .011))
-    grip = [e.clientX, e.clientY]; onView(true); redraw()
+  // Where the pointer meets the cube: the side it hits and the point, in the
+  // coordinates of the cube. Nothing if it misses.
+  function pick(e) {
+    const r = canvas.getBoundingClientRect(), k = far / reach, m = look()
+    const x = ((e.clientX - r.left) / r.width * 2 - 1) / (k * Math.min(1, r.height / r.width)), y = (1 - (e.clientY - r.top) / r.height * 2) / (k * Math.min(1, r.width / r.height))
+    const back = v => [0, 1, 2].map(c => m[c * 3] * v[0] + m[c * 3 + 1] * v[1] + m[c * 3 + 2] * v[2]), o = back([0, 0, far]), d = back([x, y, -1])
+    let hit = null
+    for (let axis = 0; axis < 3; axis++) {
+      const side = d[axis] > 0 ? -1 : 1, t = (side * 1.5 - o[axis]) / d[axis], p = o.map((v, i) => v + d[i] * t)
+      if (t > 0 && p.every((v, i) => i === axis || Math.abs(v) <= 1.5) && (!hit || t < hit.t)) hit = { axis, side, p, t }
+    }
+    return hit
+  }
+  // Which layer follows a finger that moves by (dx, dy) on the screen? The one
+  // whose stickers run most nearly in that direction.
+  function layerFor(hit, dx, dy) {
+    const m = look(), r = canvas.getBoundingClientRect(), side = Math.min(r.width, r.height) / 2, flat = p => { const [x, y, z] = apply(m, p), k = side * far / reach / (far - z); return [x * k, -y * k] }
+    let best = null
+    for (const along of [0, 1, 2]) for (const s of [-1, 1]) {
+      if (along === hit.axis) continue
+      const to = [...hit.p]; to[along] += s * .5; const a = flat(hit.p), b = flat(to), v = [b[0] - a[0], b[1] - a[1]], l = Math.hypot(...v), fit = (v[0] * dx + v[1] * dy) / l
+      if (!best || fit > best.fit) best = { fit, along, s, l: l * 2, v: [v[0] / l, v[1] / l] }
+    }
+    // the axis of the turn stands square to the side and to the way of the finger
+    const axis = 3 - hit.axis - best.along, layer = Math.max(-1, Math.min(1, Math.round(hit.p[axis]))), cyclic = (hit.axis + 1) % 3 === best.along ? 1 : -1
+    return { axis, layer, sign: cyclic * hit.side * best.s, unit: best.l * 1.5, v: best.v }
+  }
+
+  // drag beside the cube, or anywhere when nobody plays, to see another side;
+  // drag a sticker to turn its layer
+  const calm = matchMedia('(prefers-reduced-motion:reduce)')
+  let grip = null, onPlay = null
+  const finish = (q, quick) => { // the layer clicks into place
+    const mine = moving, { axis, layer } = grip.swing, from = mine.angle, to = q * Math.PI / 2, start = performance.now(), time = quick || calm.matches ? 1 : 60 + 120 * Math.abs(to - from)
+    const land = () => { settle = null; if (moving === mine) moving = null; q % 4 ? onPlay({ axis, layer, quarters: q }) : redraw() }
+    settle = land
+    const step = now => { if (settle !== land) return; const t = Math.min(1, Math.max(0, now - start) / time); mine.angle = from + (to - from) * (1 - (1 - t) ** 3); draw(); t < 1 ? requestAnimationFrame(step) : land() }
+    requestAnimationFrame(step)
+  }
+  let settle = null
+  handle.addEventListener('pointerdown', e => {
+    if (grip) return
+    settle?.()
+    grip = { id: e.pointerId, last: [e.clientX, e.clientY], from: [e.clientX, e.clientY], hit: onPlay && !moving ? pick(e) : null, at: performance.now() }; handle.setPointerCapture(e.pointerId)
   })
-  for (const end of ['pointerup', 'pointercancel']) handle.addEventListener(end, () => { grip = null })
+  handle.addEventListener('pointermove', e => {
+    if (!grip || grip.id !== e.pointerId) return
+    const x = e.clientX - grip.from[0], y = e.clientY - grip.from[1]
+    if (grip.hit && !grip.swing) {
+      if (Math.hypot(x, y) < 9) return
+      const s = layerFor(grip.hit, x, y)
+      if (s.layer) { grip.swing = s; moving = { axis: s.axis, layers: [s.layer], angle: 0 } } else { grip.hit = null; grip.last = [e.clientX, e.clientY] }
+    }
+    if (grip.swing) { const s = grip.swing; grip.way = (x * s.v[0] + y * s.v[1]) / s.unit; moving.angle = Math.max(-Math.PI, Math.min(Math.PI, s.sign * grip.way)); redraw(); return }
+    view.yaw += (e.clientX - grip.last[0]) * .011; view.pitch = Math.max(-1.35, Math.min(1.35, view.pitch + (e.clientY - grip.last[1]) * .011))
+    grip.last = [e.clientX, e.clientY]; onView(true); redraw()
+  })
+  for (const end of ['pointerup', 'pointercancel']) handle.addEventListener(end, e => {
+    if (!grip || grip.id !== e.pointerId) return
+    if (grip.swing) {
+      // a short quick flick is as good as a whole quarter turn
+      const a = moving.angle, fast = Math.abs(a) > .15 && Math.abs(a) / (performance.now() - grip.at) > .0009; let q = Math.round(a / (Math.PI / 2)); if (!q && (fast || Math.abs(a) > .55)) q = Math.sign(a)
+      finish(end === 'pointerup' ? q : 0)
+    }
+    grip = null
+  })
   // a finger on the cube turns the cube and never scrolls the page
   handle.addEventListener('touchmove', e => e.preventDefault(), { passive: false })
   new ResizeObserver(redraw).observe(canvas)
-  const calm = matchMedia('(prefers-reduced-motion:reduce)')
-
   return {
     /// Shows a state; `next` is the turn to point at.
     show(colors, next) {
@@ -168,6 +223,9 @@ export function cube3d(canvas, over, handle, places, paints) {
       const step = now => { const t = calm.matches ? 1 : Math.min(1, Math.max(0, now - start) / 350), k = 1 - (1 - t) ** 3; view = { yaw: from.yaw + (home.yaw - from.yaw) * k, pitch: from.pitch + (home.pitch - from.pitch) * k }; if (!moving) draw(); if (t < 1 && !grip) requestAnimationFrame(step) }
       requestAnimationFrame(step)
     },
+    /// Lets people turn layers with a finger. `f` hears about each turn, and
+    /// shows the new state. Without a function the cube is only for looking.
+    set onPlay(f) { settle?.(); onPlay = f },
     set onView(f) { onView = f },
   }
 }

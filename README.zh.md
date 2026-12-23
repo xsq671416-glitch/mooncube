@@ -114,7 +114,7 @@ moon run cmd/mooncube -- check UUUUUUUUURRRRRRRRRFFFFFFFFFDDDDDDDDDLLLLLLLLLBBBB
 
 ## 可以点着玩的页面
 
-`web/` 里有给 JavaScript 用的函数，和一个会转动的 3D 魔方页面：
+`web/` 里有给 JavaScript 用的函数，和一个会转动的 3D 魔方页面。可以看电脑用约 20 步还原，可以跟着新手方法一步步学（每一步都有大白话），也可以自己动手：按住一格拨，那一层就跟着手指转。还原好以后会告诉你每一段走了几步，能回放，也能和电脑的解法比；以前的成绩留在浏览器里。运行：
 
 ```sh
 moon build --target js --release

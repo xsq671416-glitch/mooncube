@@ -196,7 +196,12 @@ program behind these numbers is in `cmd/bench`.
 
 ## A page to play with
 
-`web/` holds functions for JavaScript and a page with a turning 3D cube:
+`web/` holds functions for JavaScript and a page with a turning 3D cube. Watch a
+solution of about 20 turns, learn the layer-by-layer method with every turn told in
+plain words, or solve the cube yourself: push a sticker and its layer follows the
+finger. Afterwards the page shows how many turns each stage took, plays your solve
+again, and compares it with the solution of the computer. Earlier solves are kept in
+the browser.
 
 ```sh
 moon build --target js --release

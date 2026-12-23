@@ -135,6 +135,39 @@ pub fn teach(cube : String, chinese : Bool) -> String {
 }
 
 ///|
+/// How somebody solved a cube: `{ "turns": 87, "solved": true, "bottom": "…",
+/// "stages": [{ "name": "…", "turns": 12, "after": 12 }, …] }`. The stages are
+/// those of the layer-by-layer method, and `bottom` is the colour of the side
+/// the solver began with.
+#export_name("review")
+pub fn review(cube : String, alg : String, chinese : Bool) -> String {
+  answer(() => {
+    let cube = cube_of(cube, chinese)
+    let alg = @notation.parse(alg)
+    let found = @teach.review(cube, alg)
+    let palette = @draw.Palette::new()
+    let names = if chinese { palette.chinese } else { palette.english }
+    let language : @teach.Language = if chinese { Chinese } else { English }
+    let mut before = 0
+    let stages : Array[Json] = []
+    for mark in found.marks {
+      stages.push({
+        "name": mark.stage.title(language~),
+        "turns": mark.after - before,
+        "after": mark.after,
+      })
+      before = mark.after
+    }
+    {
+      "turns": alg.expand().fold(init=0, (n, t) => n + t.cost()),
+      "solved": alg.apply(cube).is_solved(),
+      "bottom": names[found.bottom.index()],
+      "stages": Json::array(stages),
+    }
+  })
+}
+
+///|
 /// Everything a moving picture needs. `states` holds the cube before the first
 /// turn and after each one, as it is seen: 54 letters that name the colours of
 /// the stickers. Each entry of `turns` tells which layers go round which axis:
@@ -144,6 +177,7 @@ pub fn teach(cube : String, chinese : Bool) -> String {
 /// - `quarters`: quarter turns, positive when they are anticlockwise for
 ///   somebody who looks against the axis
 /// - `arrows`: pairs of sticker numbers, see `@draw.arrows`
+/// - `say`: the turn in everyday words
 #export_name("film")
 pub fn film(cube : String, alg : String, chinese : Bool) -> String {
   answer(() => {
@@ -164,6 +198,7 @@ pub fn film(cube : String, alg : String, chinese : Bool) -> String {
         "layers": layers,
         "quarters": quarters * direction,
         "arrows": @draw.arrows(t).map(a => [a.0, a.1]),
+        "say": @teach.say(t, language=if chinese { Chinese } else { English }),
       })
     }
     { "states": Json::array(states), "turns": Json::array(turns) }
