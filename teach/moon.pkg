@@ -1,0 +1,9 @@
+import {
+  "xsq671416-glitch/mooncube",
+  "xsq671416-glitch/mooncube/notation",
+}
+
+import {
+  "xsq671416-glitch/mooncube/solver",
+  "moonbitlang/core/random",
+} for "test"
