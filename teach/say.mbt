@@ -1,7 +1,7 @@
 ///|
 /// Says a turn in everyday words, for people who do not know the letters.
 /// Directions are meant for somebody who looks at the front of the cube.
-pub fn say(turn : @notation.Turn, language? : Language = English) -> String {
+pub fn say(turn : @notation.Turn, language~ : Language = English) -> String {
   let english = language == English
   let twice = turn.turns == 2
   let back = turn.turns == 3
@@ -21,11 +21,7 @@ pub fn say(turn : @notation.Turn, language? : Language = English) -> String {
     Wide(B) => ("后面两层", "the two back layers", Anticlockwise)
     M => ("中间那列", "the middle column", Down)
     E => ("中间那行", "the middle row", Right)
-    S => (
-      "前后之间那层",
-      "the layer between front and back",
-      Clockwise,
-    )
+    S => ("前后之间那层", "the layer between front and back", Clockwise)
     X => ("整个魔方", "the whole cube", Up)
     Y => ("整个魔方", "the whole cube", Left)
     Z => ("整个魔方", "the whole cube", Clockwise)

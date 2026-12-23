@@ -5,11 +5,11 @@ fn moved(text : String) -> String raise {
   let (moves, hold) = @notation.to_moves(@notation.parse(text).expand())
   let c = @mooncube.Cube::solved().apply(moves).under(hold.symmetry())
   // real colour of a sticker, seen by somebody who did the turn
-  fn at(i : Int) -> @mooncube.Face {
+  fn at(i : Int32) -> @mooncube.Face {
     hold.centre(c.stickers()[i])
   }
 
-  fn has(face : Int, color : @mooncube.Face) -> Bool {
+  fn has(face : Int32, color : @mooncube.Face) -> Bool {
     for i in 0..<9 {
       if at(face * 9 + i) == color {
         break true
@@ -55,9 +55,18 @@ test "examples" {
     @teach.say(turn) + " / " + @teach.say(turn, language=Chinese)
   }
 
-  inspect(both("R"), content="Turn the right layer up / 右边那层往上转一下")
-  inspect(both("U'"), content="Turn the top layer to the right / 顶层往右转一下")
-  inspect(both("F2"), content="Turn the front layer twice / 前面那层转两下")
+  inspect(
+    both("R"),
+    content="Turn the right layer up / 右边那层往上转一下",
+  )
+  inspect(
+    both("U'"),
+    content="Turn the top layer to the right / 顶层往右转一下",
+  )
+  inspect(
+    both("F2"),
+    content="Turn the front layer twice / 前面那层转两下",
+  )
   inspect(
     both("y"),
     content="Turn the whole cube to the left / 整个魔方往左转一下",
